@@ -22,15 +22,6 @@ const Hero = () => {
     const hocX = useTransform(scrollYProgress, [0, 1], [0, 220]);
     const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
-    // Melayang naik-turun (18px, 5 detik), HOC sedikit tertinggal agar tidak kaku
-    const float = (delay: number) =>
-        reduceMotion
-            ? undefined
-            : {
-                  animate: { y: [0, -18, 0] },
-                  transition: { duration: 5, repeat: Infinity, ease: "easeInOut" as const, delay },
-              };
-
     return (
         <section
             ref={sectionRef}
@@ -64,9 +55,10 @@ const Hero = () => {
                     transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
                 >
                     <motion.span className="inline-block" style={reduceMotion ? undefined : { x: nikoX, opacity: fade }}>
-                        <motion.span className="inline-block" {...float(0)}>
+                        {/* melayang naik-turun pakai animasi CSS (dikerjakan GPU, tidak membebani scroll) */}
+                        <span className="inline-block animate-float motion-reduce:animate-none">
                             Niko
-                        </motion.span>
+                        </span>
                     </motion.span>
                 </motion.span>
                 <motion.span
@@ -76,9 +68,10 @@ const Hero = () => {
                     transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
                 >
                     <motion.span className="inline-block" style={reduceMotion ? undefined : { x: hocX, opacity: fade }}>
-                        <motion.span className="inline-block" {...float(1.5)}>
+                        {/* HOC mulai 1,5 detik lebih lambat supaya tidak naik-turun barengan */}
+                        <span className="inline-block animate-float [animation-delay:1.5s] motion-reduce:animate-none">
                             Hoc
-                        </motion.span>
+                        </span>
                     </motion.span>
                 </motion.span>
             </h1>

@@ -12,6 +12,13 @@
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
+
+  /* NIKO / HOC di hero melayang naik-turun 18px */
+  --animate-float: float 5s ease-in-out infinite;
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+  }
 }
 
 :root {

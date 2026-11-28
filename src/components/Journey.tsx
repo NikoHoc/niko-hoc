@@ -98,7 +98,7 @@ const PhotoCarousel = ({ photos, label }: { photos: string[]; label: string }) =
                         type="button"
                         onClick={() => go(-1)}
                         aria-label="Foto sebelumnya"
-                        className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+                        className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
                     >
                         <ChevronLeft size={22} aria-hidden="true" />
                     </button>
@@ -106,11 +106,11 @@ const PhotoCarousel = ({ photos, label }: { photos: string[]; label: string }) =
                         type="button"
                         onClick={() => go(1)}
                         aria-label="Foto berikutnya"
-                        className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+                        className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
                     >
                         <ChevronRight size={22} aria-hidden="true" />
                     </button>
-                    <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center rounded-full bg-black/40 px-1.5 backdrop-blur-sm">
+                    <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center rounded-full bg-black/55 px-1.5">
                         {photos.map((_, i) => (
                             <button
                                 key={i}
@@ -264,7 +264,8 @@ const JourneyCard = ({ item, index, total, progress, containerRef, stacked, isDe
                 whileInView="show"
                 viewport={{ amount: 0.25 }}
                 variants={cardIn}
-                className={`relative w-full origin-top overflow-hidden rounded-3xl border p-6 shadow-[0_-12px_40px_rgba(0,0,0,0.12)] sm:p-8 md:p-10 ${theme.card} ${hasPhotos ? "md:grid md:grid-cols-2 md:items-center md:gap-10" : ""}`}
+                // will-change-transform: kartu digambar sekali jadi "lapisan" sendiri, lalu digeser/dikecilkan oleh GPU (tidak digambar ulang tiap scroll)
+                className={`relative w-full origin-top overflow-hidden rounded-3xl border p-6 will-change-transform shadow-[0_-12px_40px_rgba(0,0,0,0.12)] sm:p-8 md:p-10 ${theme.card} ${hasPhotos ? "md:grid md:grid-cols-2 md:items-center md:gap-10" : ""}`}
             >
                 {/* KIRI: deskripsi */}
                 <div className="flex flex-col">

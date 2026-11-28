@@ -19,7 +19,7 @@ const Navbar = () => {
     return (
         <nav
             className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-                solid ? "bg-gray-950/85 backdrop-blur-md border-white/10" : "bg-transparent border-transparent"
+                solid ? "bg-gray-950/95 border-white/10" : "bg-transparent border-transparent"
             }`}
         >
             <div className="mx-auto grid h-16 md:h-20 max-w-7xl grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-10">

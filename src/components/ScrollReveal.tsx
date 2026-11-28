@@ -31,7 +31,8 @@ const ScrollReveal = ({ children, className = "", from = "bottom" }: ScrollRevea
     );
 
     return (
-        <motion.div ref={ref} className={className} style={reduceMotion ? undefined : { opacity, x, y }}>
+        // will-change: elemen jadi "lapisan" sendiri, jadi geser & pudar saat scroll dikerjakan GPU (tidak digambar ulang tiap frame)
+        <motion.div ref={ref} className={`${className} ${reduceMotion ? "" : "will-change-[transform,opacity]"}`} style={reduceMotion ? undefined : { opacity, x, y }}>
             {children}
         </motion.div>
     );

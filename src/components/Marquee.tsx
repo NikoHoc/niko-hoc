@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { useInView } from "framer-motion";
+
 type MarqueeProps = {
     items: string[];
     reverse?: boolean;
@@ -5,19 +8,23 @@ type MarqueeProps = {
 };
 
 // Pita teks berjalan selebar layar. Warna selang-seling biru/putih, dipisah titik.
-// Berhenti saat di-hover, dan diam total kalau pengunjung memilih "kurangi gerakan".
+// Diam total kalau pengunjung memilih "kurangi gerakan".
 const Marquee = ({ items, reverse = false, duration = 40 }: MarqueeProps) => {
     // Setengah track = item diulang 4x (jumlahnya selalu genap, jadi selang-seling warna tetap rapi saat berulang)
     const half = Array.from({ length: 4 }, () => items).flat();
     const track = [...half, ...half];
 
+    // Animasi hanya jalan saat pita (hampir) terlihat di layar, supaya tidak membebani HP saat scroll di section lain
+    const ref = useRef<HTMLDivElement>(null);
+    const inView = useInView(ref, { margin: "200px 0px" });
+
     return (
-        <div className="overflow-hidden border-y border-white/10 bg-black py-4 sm:py-5">
+        <div ref={ref} className="overflow-hidden border-y border-white/10 bg-black py-4 sm:py-5">
             <p className="sr-only">{items.join(", ")}</p>
             <div
                 aria-hidden="true"
                 className={`flex w-max animate-marquee motion-reduce:animate-none ${reverse ? "[animation-direction:reverse]" : ""}`}
-                style={{ animationDuration: `${duration}s` }}
+                style={{ animationDuration: `${duration}s`, animationPlayState: inView ? "running" : "paused" }}
             >
                 {track.map((text, i) => (
                     <span

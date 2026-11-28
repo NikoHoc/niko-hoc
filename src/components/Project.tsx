@@ -97,7 +97,8 @@ const ProjectCard = ({ project, index, total, arrived, peekRef, peek, stacked, c
                 whileInView="show"
                 viewport={{ amount: 0.5 }}
                 variants={contentStagger}
-                className={`group flex h-full flex-col gap-4 overflow-hidden rounded-3xl p-4 shadow-[-18px_0_40px_rgba(2,6,23,0.35)] sm:p-6 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-8 ${theme.card}`}
+                // will-change-transform: kartu digambar sekali jadi "lapisan" sendiri, lalu digeser/dikecilkan oleh GPU (tidak digambar ulang tiap scroll)
+                className={`group flex h-full flex-col gap-4 overflow-hidden rounded-3xl p-4 will-change-transform shadow-[-18px_0_40px_rgba(2,6,23,0.35)] sm:p-6 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-8 ${theme.card}`}
             >
                 <ProjectImage src={project.image} alt={project.title} />
 

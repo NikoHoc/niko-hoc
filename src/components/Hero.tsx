@@ -1,6 +1,6 @@
 import TextType from './TextType';
 import { personal } from '../data/index';
-import niko from '../assets/niko-2.jpeg';
+import niko from '../assets/niko-hero.jpg';
 import { ArrowRight, Mail } from "lucide-react";
 import { motion, type Variants } from 'framer-motion';
 
@@ -78,12 +78,12 @@ const Hero = () => {
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
             >
-                <div className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
-                    <img 
-                        src={niko} 
-                        alt="Hero Image"
-                        /* Border diubah menjadi border-slate-200 agar lebih cerah dan nge-blend dengan tema */
-                        className="rounded-full object-cover w-full h-full border-4 border-slate-200 shadow-[0_0_40px_rgba(59,130,246,0.3)] transition-transform duration-500 hover:scale-105 hover:border-blue-500"
+                {/* Frame bulat; niko-hero.jpg sudah di-crop persegi (komposisi seperti foto LinkedIn) */}
+                <div className="relative shrink-0 w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full overflow-hidden bg-white border-4 border-slate-200 shadow-[0_0_40px_rgba(59,130,246,0.3)] transition-all duration-500 hover:scale-105 hover:border-blue-500">
+                    <img
+                        src={niko}
+                        alt="Foto profil Nikolas Henrik Owen Chan"
+                        className="w-full h-full object-cover"
                     />
                 </div>
             </motion.div>

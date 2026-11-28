@@ -9,7 +9,6 @@ import Navbar from "./components/Navbar";
 import Project from "./components/Project";
 import Tools from "./components/Tools";
 import SplashScreen from './components/SplashScreen';
-import Spotlight from './components/Spotlight';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -47,10 +46,9 @@ function App() {
               style={{ scaleX }}
             />
 
-            <Spotlight />
             <Navbar />
+            <Hero />
             <main className="md:pt-0 px-4 max-w-7xl mx-auto">
-              <Hero />
               <About />
               <Journey />
               <Project />

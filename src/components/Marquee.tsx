@@ -12,7 +12,7 @@ const Marquee = ({ items, reverse = false, duration = 40 }: MarqueeProps) => {
     const track = [...half, ...half];
 
     return (
-        <div className="overflow-hidden bg-black py-4 sm:py-5">
+        <div className="overflow-hidden border-y border-white/10 bg-black py-4 sm:py-5">
             <p className="sr-only">{items.join(", ")}</p>
             <div
                 aria-hidden="true"

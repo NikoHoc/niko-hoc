@@ -49,8 +49,8 @@ function App() {
             <Navbar />
             <Hero />
             <About />
+            <Journey />
             <main className="md:pt-0 px-4 max-w-7xl mx-auto">
-              <Journey />
               <Project />
               <Tools />
               <Contact />

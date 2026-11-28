@@ -52,7 +52,7 @@ const Hero = () => {
             />
 
             {/* Gradasi bawah: teks bawah tetap terbaca & menyambung ke section berikutnya */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-gray-950 via-gray-950/60 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#121316] via-[#121316]/60 to-transparent" />
 
             {/* NIKO (kiri) - HOC (kanan). HP/tablet: di area dada. Desktop: mengapit wajah */}
             <h1 className="pointer-events-none absolute inset-x-0 top-[66%] lg:top-[50%] -translate-y-1/2 flex justify-between px-5 sm:px-10 lg:px-[4vw] font-display uppercase text-white leading-none tracking-wide text-[23vw] sm:text-[20vw] lg:text-[13vw]">

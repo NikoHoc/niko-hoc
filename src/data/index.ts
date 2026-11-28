@@ -13,6 +13,15 @@ import project3 from '../assets/project-3.png';
 import project4 from '../assets/project-4.jpg';
 import projectSkripsi from '../assets/project-skripsi.png'
 
+// Foto Journey: semua file .webp di src/assets/journey/<folder>/ otomatis terbaca,
+// lalu diurutkan berdasarkan nomor nama file (1.webp, 2.webp, 3.webp, ...)
+const journeyPhotoFiles = import.meta.glob('../assets/journey/*/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+const journeyPhotos = (folder: string) =>
+    Object.keys(journeyPhotoFiles)
+        .filter((path) => path.includes(`/journey/${folder}/`))
+        .sort((a, b) => parseInt(a.split('/').pop()!) - parseInt(b.split('/').pop()!))
+        .map((path) => journeyPhotoFiles[path]);
+
 export const navLinks = [
     { name: "Home", href: "home" },
     { name: "About", href: "about" },
@@ -62,6 +71,7 @@ export const personal = {
 export const quotes = {
     v1: ["Work hard", "Study well", "Eat and sleep plenty"],
     v2: ["Consistency", "Discipline"],
+    v3: ["Keep moving forward"], // di bawah section Journey
 };
 
 export const journey = [
@@ -74,7 +84,8 @@ export const journey = [
             "Delivering end-to-end software development services, specializing in custom web applications, complex management systems, and cross-platform mobile apps.",
             "Highly adaptable and flexible, readily exploring and mastering new frameworks to meet unique project demands and resolve specific problems.",
             "Preferred Tech Stack: React.js, Next.js, Node.js, Express.js, React Native, Expo."
-        ]
+        ],
+        photos: [] as string[], // belum ada foto
     },
     {
         id: 2,
@@ -85,7 +96,8 @@ export const journey = [
             "Completed an intensive learning path in Android Development using Kotlin.",
             "Collaborated with a cross-university team to manage and deliver a comprehensive Capstone Project.",
             "Honed essential industry soft skills including project management, communication, and adaptability."
-        ]
+        ],
+        photos: journeyPhotos("bangkit"),
     },
     {
         id: 3,
@@ -96,7 +108,8 @@ export const journey = [
             "Graduated with a GPA of 3.54/4.00.",
             "Gained a comprehensive understanding of Computer Science fundamentals, from algorithms, data structures, system design, and building scalable web/mobile applications.",
             "Specializing in Fullstack Web Development and Relational Database Management."
-        ]
+        ],
+        photos: journeyPhotos("pcu"),
     },
     {
         id: 4,
@@ -107,7 +120,8 @@ export const journey = [
             "Majored in Mathematics and Natural Sciences (MIPA), graduating with a solid average of 89.49/100.",
             "Built a strong foundation in analytical thinking and scientific principles for higher education.",
             "Developed independence, discipline, and adaptability through 3 years of dormitory living."
-        ]
+        ],
+        photos: journeyPhotos("kosayu"),
     },
 ];
 

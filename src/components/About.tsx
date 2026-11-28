@@ -69,13 +69,19 @@ const About = () => {
     }, [whoVisible, reduceMotion, animateShine, shineRef]);
 
     return (
-        <section id="about" className="py-20 overflow-hidden">
-            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <section id="about" className="relative bg-grain-dark pt-20 overflow-hidden">
+            {/* Sambungan dari hero: warna polos yang perlahan memudar, supaya tekstur & cahaya biru muncul bertahap (tidak terpotong) */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#121316] to-transparent" aria-hidden="true" />
+
+            <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
 
                 {/* HEADER: masuk & keluar dari kiri */}
                 <ScrollReveal from="left" className="mb-10">
-                    <h2 className="font-poppins font-bold text-4xl text-white mb-2">About Me</h2>
-                    <div className="h-0.5 w-24 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)] rounded-full"></div>
+                    {/* garis bawah sepanjang teks judul */}
+                    <div className="w-fit">
+                        <h2 className="font-poppins font-bold text-4xl text-white mb-2">About Me</h2>
+                        <div className="h-0.5 w-full bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)] rounded-full"></div>
+                    </div>
                     <p className="text-sm mt-3 italic text-gray-400 font-mono">// Get to know me better...</p>
                 </ScrollReveal>
 
@@ -213,10 +219,11 @@ const About = () => {
                 </div>
             </div>
 
-            {/* PITA QUOTE: satu baris, selebar layar (quotes.v2 dipasang nanti setelah section Projects) */}
-            <ScrollReveal className="mt-20">
+            {/* PITA QUOTE: satu baris, selebar layar, menempel langsung ke section Journey di bawahnya
+                (tanpa animasi masuk/keluar supaya sambungannya tidak bercelah; quotes.v2 dipasang nanti setelah Projects) */}
+            <div className="mt-20">
                 <Marquee items={quotes.v1} duration={60} />
-            </ScrollReveal>
+            </div>
         </section>
     );
 };

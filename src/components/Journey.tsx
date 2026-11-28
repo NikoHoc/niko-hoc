@@ -352,7 +352,7 @@ const Journey = () => {
             </div>
 
             {/* PITA QUOTE: selebar layar, menempel langsung ke section berikutnya */}
-            <div className="mt-16">
+            <div className="mt-12">
                 <Marquee items={quotes.v3} duration={45} />
             </div>
         </section>

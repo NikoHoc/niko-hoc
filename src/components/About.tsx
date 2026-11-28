@@ -221,7 +221,7 @@ const About = () => {
 
             {/* PITA QUOTE: satu baris, selebar layar, menempel langsung ke section Journey di bawahnya
                 (tanpa animasi masuk/keluar supaya sambungannya tidak bercelah; quotes.v2 dipasang nanti setelah Projects) */}
-            <div className="mt-20">
+            <div className="mt-12">
                 <Marquee items={quotes.v1} duration={60} />
             </div>
         </section>

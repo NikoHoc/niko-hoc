@@ -28,7 +28,7 @@ const Tool = () => {
     };
 
     return (
-        <section id="tools" className="py-20 flex flex-col items-start gap-4 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <section id="tools" className="pt-24 pb-20 flex flex-col items-start gap-4 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 overflow-hidden">
             
             {/* HEADER ANIMASI */}
             <motion.div 

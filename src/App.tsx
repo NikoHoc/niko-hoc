@@ -50,8 +50,8 @@ function App() {
             <Hero />
             <About />
             <Journey />
+            <Project />
             <main className="md:pt-0 px-4 max-w-7xl mx-auto">
-              <Project />
               <Tools />
               <Contact />
             </main>

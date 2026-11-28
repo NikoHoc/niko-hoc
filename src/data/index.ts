@@ -33,14 +33,15 @@ export const personal = {
         "Retail Trader;"
     ],
     currently: "Actively seeking full-time opportunities & open to collaborations.",
-    briefDescription: "Building innovative web and mobile systems to solve real-world business challenges.",
-    description: "I am a Software Engineer and an Informatics graduate from Petra Christian University, specializing in Fullstack Web and Mobile Development. Experienced in system design and building user-friendly applications that effectively solve real-world problems, utilizing AI to create modern and innovative systems.",
+    currentlyShort: "Open to work & collaborations", // versi pendek untuk layar HP (muat 1 baris)
+    briefDescription: "Web and mobile systems built for real business needs.",
+    description: "I'm a software engineer, graduated in Informatics from Petra Christian University. I turn ideas into working web and mobile products, handling every layer from the database and APIs to the interface people actually use. I focus on systems that are easy to use and solve real business problems, utilizing AI tools to speed up my workflow.",
     location: "Surabaya, Indonesia",
     university: "Petra Christian University",
     interests: [
-        "Developing effective digital solutions, whether its web, mobile, or complex management systems, to resolve real-world problems.",
-        "Collaborating with diverse teams and remaining highly adaptable to explore and master new technologies as project demands.",
-        "Interested in the financial market and always open to discuss about investing or trading strategies."
+        { title: "Problem-solving systems", text: "Building web, mobile, and management systems that fix real operational problems." },
+        { title: "Teamwork & adaptability", text: "Working with different teams and picking up new tools when a project needs them." },
+        { title: "Financial markets", text: "Following the markets. Always up for a talk about investing and trading." }
     ],
     contact: {
         headline: "Got an Idea? Let's Talk!",
@@ -55,6 +56,12 @@ export const personal = {
         linkedin: "https://www.linkedin.com/in/nikohoc/",
         github: "https://www.github.com/nikohoc",
     }
+};
+
+// Pita teks berjalan di bawah section About (easter egg: pesan Master Roshi, Dragon Ball)
+export const quotes = {
+    v1: ["Work hard", "Study well", "Eat and sleep plenty"],
+    v2: ["Consistency", "Discipline"],
 };
 
 export const journey = [

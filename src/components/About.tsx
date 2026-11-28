@@ -1,183 +1,222 @@
-import { User, MapPin, GraduationCap, CheckCircle2 } from "lucide-react";
-import { personal, toolsData } from "../data/index";
+import { useEffect, useRef } from "react";
+import { User, MapPin, Target, Code2, Users, TrendingUp, ArrowRight, type LucideIcon } from "lucide-react";
+import { motion, useAnimate, useInView, useReducedMotion, type Variants } from "framer-motion";
+import { personal, quotes } from "../data/index";
 import niko from "../assets/niko-4.jpeg";
-import { motion, type Variants } from "framer-motion";
+import ScrollReveal from "./ScrollReveal";
+import Marquee from "./Marquee";
+
+// Ikon untuk tiap minat (urutannya mengikuti personal.interests)
+const interestIcons: LucideIcon[] = [Code2, Users, TrendingUp];
+
+// ===== Animasi tiap elemen di dalam kartu (berurutan saat kartu masuk layar) =====
+// Wadah: memunculkan anak-anaknya satu per satu
+const stagger: Variants = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
+};
+// Foto: "dibuka" dari bawah ke atas
+const photoReveal: Variants = {
+    hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+    show: { clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } },
+};
+// Baris teks: geser masuk dari kiri / kanan
+const fromLeft: Variants = {
+    hidden: { opacity: 0, x: -30 },
+    show: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
+const fromRight: Variants = {
+    hidden: { opacity: 0, x: 30 },
+    show: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
+// Kotak ikon: "pop" kecil
+const iconPop: Variants = {
+    hidden: { opacity: 0, scale: 0.5 },
+    show: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 300, damping: 18 } },
+};
+// Kartu interest: naik satu per satu (urutan dari kiri ke kanan)
+const interestCard: Variants = {
+    hidden: { opacity: 0, y: 30 },
+    show: (index: number) => ({
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.5, ease: "easeOut", delay: 0.15 + index * 0.12, delayChildren: 0.3 + index * 0.12 },
+    }),
+};
 
 const About = () => {
-    const marqueeItems = [...toolsData, ...toolsData, ...toolsData];
-
-    // 1. Variant untuk Header
-    const headerVariants: Variants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
+    const reduceMotion = useReducedMotion();
+    // Animasi diputar ulang setiap kali kartu masuk layar; mati kalau pengunjung memilih "kurangi gerakan"
+    const inView = {
+        initial: reduceMotion ? false : ("hidden" as const),
+        whileInView: "show",
+        viewport: { amount: 0.3 },
     };
 
-    // 2. Variant untuk kolom Profile (Kiri)
-    const leftColumnVariants: Variants = {
-        hidden: { opacity: 0, x: -50 },
-        visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: "easeOut" } }
-    };
-
-    // 3. Variant untuk kolom Info & Interests (Kanan) beserta anak-anaknya
-    const rightContainerVariants: Variants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.15, // Jeda waktu kemunculan tiap card interest
-            }
-        }
-    };
-
-    const rightItemVariants: Variants = {
-        hidden: { opacity: 0, x: 50 },
-        visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: "easeOut" } }
-    };
+    // ===== Kilau di kartu Who am I: menyapu kiri ke kanan otomatis tiap beberapa detik =====
+    // Hanya berjalan selama kartu terlihat di layar (berhenti saat di-scroll lewat, hemat baterai)
+    const whoRef = useRef<HTMLDivElement>(null);
+    const whoVisible = useInView(whoRef, { amount: 0.3 });
+    const [shineRef, animateShine] = useAnimate<HTMLSpanElement>();
+    useEffect(() => {
+        if (!whoVisible || reduceMotion || !shineRef.current) return;
+        const controls = animateShine(
+            shineRef.current,
+            { x: ["-120%", "260%"] },
+            { duration: 1.4, ease: "easeInOut", repeat: Infinity, repeatDelay: 3 }
+        );
+        return () => controls.stop();
+    }, [whoVisible, reduceMotion, animateShine, shineRef]);
 
     return (
-        <section id="about" className="py-20 flex flex-col items-start gap-4 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 overflow-hidden">
-            
-            {/* HEADER SECTION */}
-            <motion.div 
-                className="flex flex-col items-start w-full mb-4"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.5 }} // Animasi jalan saat 20% elemen masuk layar. once: true agar tidak ngulang terus.
-                variants={headerVariants}
-            >
-                <h1 className="font-poppins font-bold text-4xl text-white mb-2 text-left">
-                    About Me
-                </h1>
-                <div className="h-0.5 w-24 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)] rounded-full"></div>
-                <p className="text-sm mt-3 text-left italic text-gray-400 font-mono">
-                    // Get to know me better...
-                </p>
-            </motion.div>
+        <section id="about" className="py-20 overflow-hidden">
+            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
 
-            <style>
-                {`
-                    @keyframes scroll {
-                        0% { transform: translateX(0); }
-                        100% { transform: translateX(-33.3333%); }
-                    }
-                    .animate-marquee {
-                        display: flex;
-                        width: max-content;
-                        animation: scroll 30s linear infinite;
-                    }
-                `}
-            </style>
+                {/* HEADER: masuk & keluar dari kiri */}
+                <ScrollReveal from="left" className="mb-10">
+                    <h2 className="font-poppins font-bold text-4xl text-white mb-2">About Me</h2>
+                    <div className="h-0.5 w-24 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)] rounded-full"></div>
+                    <p className="text-sm mt-3 italic text-gray-400 font-mono">// Get to know me better...</p>
+                </ScrollReveal>
 
-            <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 w-full items-stretch">
+                {/* Urutan di HP: status -> profil -> Who am I -> Interests.
+                    Desktop (lg): profil di kolom kiri (3 baris), status/Who am I/Interests di kolom kanan. */}
+                <div className="grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto]">
 
-                {/* LEFT COLUMN: MY PROFILE */}
-                <motion.div 
-                    className="w-full lg:w-2/5 flex flex-col gap-3"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.5 }}
-                    variants={leftColumnVariants}
-                >
-                    <h3 className="text-2xl font-bold text-white">My Profile</h3>
-                    <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 shadow-lg hover:border-blue-500/50 transition-colors duration-300 flex flex-col grow">
-                        <div className="w-full aspect-square rounded-2xl overflow-hidden mb-8 border-2 border-neutral-800 shrink-0">
-                            <img 
-                                src={niko} 
-                                alt="Profile" 
-                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                            />
-                        </div>
-                        <div className="flex flex-col gap-5 grow justify-center">
-                            <div className="flex items-center gap-4 text-gray-300">
-                                <div className="w-10 h-10 rounded-full bg-neutral-950 border border-neutral-800 flex items-center justify-center text-blue-500 shrink-0">
-                                    <User size={20} />
-                                </div>
-                                <span className="font-semibold text-white text-base md:text-lg">
-                                    {personal.name}
-                                </span>
-                            </div>
-                            
-                            <div className="flex items-center gap-4 text-gray-300">
-                                <div className="w-10 h-10 rounded-full bg-neutral-950 border border-neutral-800 flex items-center justify-center text-red-500 shrink-0">
-                                    <MapPin size={20} />
-                                </div>
-                                <span className="font-medium text-sm md:text-base">
-                                    {personal.location}
-                                </span>
-                            </div>
-
-                            <div className="flex items-center gap-4 text-gray-300">
-                                <div className="w-10 h-10 rounded-full bg-neutral-950 border border-neutral-800 flex items-center justify-center text-green-500 shrink-0">
-                                    <GraduationCap size={20} />
-                                </div>
-                                <span className="font-medium text-sm md:text-base">
-                                    {personal.university}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* RIGHT COLUMN: WHO AM I & INTERESTS */}
-                <motion.div 
-                    className="w-full lg:w-3/5 flex flex-col gap-8 h-full justify-start"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.5 }}
-                    variants={rightContainerVariants}
-                >
-                    <motion.div variants={rightItemVariants} className="flex flex-col gap-3">
-                        <h3 className="text-2xl font-bold text-white">Who am I?</h3>
-                        <div className="bg-neutral-900 border border-neutral-800 p-6 md:p-8 rounded-2xl hover:border-blue-500/30 transition-colors">
-                            <p className="text-gray-400 leading-relaxed text-base md:text-lg">
-                                {personal.description}
+                    {/* STATUS + tombol Let's talk (menuju section Contact) */}
+                    <ScrollReveal from="right" className="lg:col-span-8 lg:col-start-5 lg:row-start-1">
+                        <motion.div
+                            {...inView}
+                            variants={fromRight}
+                            className="flex flex-col gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4 text-emerald-300 sm:flex-row sm:items-center sm:justify-between sm:py-3 sm:pl-5 sm:pr-3"
+                        >
+                            <p className="flex items-center gap-3 text-sm sm:text-base">
+                                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+                                {/* HP: versi pendek (1 baris), layar lebih besar: versi lengkap */}
+                                <span className="sm:hidden">{personal.currentlyShort}</span>
+                                <span className="hidden sm:inline">{personal.currently}</span>
                             </p>
-                        </div>
-                    </motion.div>
+                            {/* Awalnya outline; saat hover, warna putih "mengisi" dari kiri ke kanan */}
+                            <a
+                                href="#contact"
+                                className="group relative isolate inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full border border-white/40 px-5 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:border-white hover:text-black focus-visible:text-black sm:w-auto"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute inset-0 -z-10 origin-left scale-x-0 rounded-full bg-white transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                                />
+                                Let's talk
+                                <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
+                            </a>
+                        </motion.div>
+                    </ScrollReveal>
 
-                    <div className="flex flex-col gap-3">
-                        <motion.h3 variants={rightItemVariants} className="text-2xl font-bold text-white">My Interests</motion.h3>
-                        <div className="flex flex-col gap-4">
-                            {/* Card Interests di-map dan diberikan animasi satu-satu */}
-                            {personal.interests.map((interest, index) => (
-                                <motion.div 
-                                    key={index} 
-                                    variants={rightItemVariants}
-                                    className="flex items-start gap-4 bg-neutral-900 border border-neutral-800 p-4 rounded-xl hover:border-blue-500/30 transition-colors"
-                                >
-                                    <CheckCircle2 size={24} className="text-blue-500 shrink-0 mt-0.5" />
-                                    <p className="text-gray-400 text-sm md:text-base leading-relaxed">
-                                        {interest}
-                                    </p>
-                                </motion.div>
-                            ))}
+                    {/* KARTU PROFIL (foto portrait), masuk & keluar dari kiri */}
+                    <ScrollReveal from="left" className="lg:col-span-4 lg:col-start-1 lg:row-start-1 lg:row-span-3">
+                        <motion.article
+                            {...inView}
+                            variants={stagger}
+                            className="h-full rounded-3xl border border-white/10 bg-neutral-900/60 p-5 sm:p-6 flex flex-col gap-6"
+                        >
+                            <motion.div
+                                variants={photoReveal}
+                                className="mx-auto w-full max-w-sm lg:max-w-none aspect-[4/5] overflow-hidden rounded-2xl"
+                            >
+                                <img
+                                    src={niko}
+                                    alt={`Foto ${personal.name}`}
+                                    width={1280}
+                                    height={960}
+                                    loading="lazy"
+                                    className="h-full w-full object-cover object-[80%_center] transition-transform duration-500 hover:scale-105"
+                                />
+                            </motion.div>
+                            <motion.ul variants={stagger} className="flex flex-col gap-4">
+                                <motion.li variants={fromLeft} className="flex items-center gap-4">
+                                    <motion.span variants={iconPop} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                                        <User size={20} aria-hidden="true" />
+                                    </motion.span>
+                                    <span className="font-semibold text-white md:text-lg">{personal.name}</span>
+                                </motion.li>
+                                <motion.li variants={fromLeft} className="flex items-center gap-4">
+                                    <motion.span variants={iconPop} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                                        <MapPin size={20} aria-hidden="true" />
+                                    </motion.span>
+                                    <span className="text-gray-300">{personal.location}</span>
+                                </motion.li>
+                                <motion.li variants={fromLeft} className="flex items-center gap-4">
+                                    <motion.span variants={iconPop} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                                        <Target size={20} aria-hidden="true" />
+                                    </motion.span>
+                                    <span className="text-gray-300">{personal.briefDescription}</span>
+                                </motion.li>
+                            </motion.ul>
+                        </motion.article>
+                    </ScrollReveal>
+
+                    {/* WHO AM I: judul & teks di dalam kartu, dengan kilau kiri ke kanan */}
+                    <ScrollReveal from="right" className="lg:col-span-8 lg:col-start-5 lg:row-start-2">
+                        <motion.div
+                            ref={whoRef}
+                            {...inView}
+                            variants={stagger}
+                            className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-500/10 via-neutral-900/60 to-neutral-900/60 p-6 sm:p-8 flex flex-col justify-center gap-4"
+                        >
+                            <motion.span
+                                ref={shineRef}
+                                aria-hidden="true"
+                                style={{ x: "-120%", skewX: -12 }}
+                                className="pointer-events-none absolute inset-y-0 left-0 w-[45%] bg-[linear-gradient(105deg,transparent_0%,rgba(147,197,253,0.10)_40%,rgba(255,255,255,0.16)_50%,rgba(147,197,253,0.10)_60%,transparent_100%)]"
+                            />
+                            <motion.h3 variants={fromRight} className="relative text-base font-semibold text-blue-400">Who am I?</motion.h3>
+                            <motion.p variants={fromRight} className="relative text-lg leading-relaxed font-medium text-gray-100">
+                                {personal.description}
+                            </motion.p>
+                        </motion.div>
+                    </ScrollReveal>
+
+                    {/* MY INTERESTS: judul diapit garis, lalu 3 kartu (ikon besar samar di pojok) */}
+                    <div className="lg:col-span-8 lg:col-start-5 lg:row-start-3">
+                        <ScrollReveal from="bottom">
+                            <div className="mb-5 flex items-center gap-4">
+                                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20" aria-hidden="true" />
+                                <h3 className="text-base font-semibold text-blue-400">My Interests</h3>
+                                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20" aria-hidden="true" />
+                            </div>
+                        </ScrollReveal>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            {personal.interests.map((interest, index) => {
+                                const Icon = interestIcons[index % interestIcons.length];
+                                return (
+                                    <ScrollReveal key={interest.title} from="bottom">
+                                        <motion.div
+                                            {...inView}
+                                            custom={index}
+                                            variants={interestCard}
+                                            className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/60 p-5 transition-colors hover:border-blue-500/50 sm:min-h-[190px] sm:pb-7"
+                                        >
+                                            <motion.span variants={iconPop} className="pointer-events-none absolute -right-3 -bottom-3 sm:-right-4 sm:-bottom-4" aria-hidden="true">
+                                                <Icon
+                                                    size={112}
+                                                    strokeWidth={1.5}
+                                                    className="h-20 w-20 text-blue-400/10 transition-all duration-300 group-hover:-rotate-6 group-hover:scale-105 group-hover:text-blue-400/25 sm:h-28 sm:w-28"
+                                                />
+                                            </motion.span>
+                                            <h4 className="relative mb-2 text-lg font-semibold text-white">{interest.title}</h4>
+                                            <p className="relative max-w-[30ch] text-sm leading-relaxed text-gray-400">{interest.text}</p>
+                                        </motion.div>
+                                    </ScrollReveal>
+                                );
+                            })}
                         </div>
                     </div>
-                </motion.div>
+                </div>
             </div>
 
-            {/* MARQUEE TOOLS SECTION */}
-            <motion.div 
-                className="w-full mt-4 bg-neutral-900 border border-neutral-800 rounded-2xl py-3 overflow-hidden relative"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-            >
-                <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-neutral-900 to-transparent z-10"></div>
-                <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-neutral-900 to-transparent z-10"></div>
-                
-                <div className="animate-marquee flex items-center gap-8">
-                    {marqueeItems.map((tool, index) => (
-                        <div key={index} className="flex items-center gap-2 px-2">
-                            <span className="text-blue-500 text-sm font-black shrink-0">•</span>
-                            <span className="text-gray-300 font-semibold text-sm md:text-base whitespace-nowrap">
-                                {tool.name}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </motion.div>
+            {/* PITA QUOTE: satu baris, selebar layar (quotes.v2 dipasang nanti setelah section Projects) */}
+            <ScrollReveal className="mt-20">
+                <Marquee items={quotes.v1} duration={60} />
+            </ScrollReveal>
         </section>
     );
 };

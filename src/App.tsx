@@ -48,8 +48,8 @@ function App() {
 
             <Navbar />
             <Hero />
+            <About />
             <main className="md:pt-0 px-4 max-w-7xl mx-auto">
-              <About />
               <Journey />
               <Project />
               <Tools />

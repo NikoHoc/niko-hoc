@@ -9,6 +9,7 @@ import Navbar from "./components/Navbar";
 import Project from "./components/Project";
 import Tools from "./components/Tools";
 import SplashScreen from './components/SplashScreen';
+import BackToTop from './components/BackToTop';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -57,6 +58,7 @@ function App() {
               <Contact />
             </main>
             <Footer />
+            <BackToTop />
           </motion.div>
         )}
       </AnimatePresence>

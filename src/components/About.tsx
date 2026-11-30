@@ -97,7 +97,11 @@ const About = () => {
                             className="flex flex-col gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4 text-emerald-300 sm:flex-row sm:items-center sm:justify-between sm:py-3 sm:pl-5 sm:pr-3"
                         >
                             <p className="flex items-center gap-3 text-sm sm:text-base">
-                                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+                                {/* Titik status "hidup": inti hijau bercahaya + lingkaran cahaya yang membesar-mengecil pelan (bernapas) */}
+                                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                                    <span className="absolute inset-0 rounded-full bg-emerald-400 animate-breathe motion-reduce:animate-none" />
+                                    <span className="relative h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
+                                </span>
                                 {/* HP: versi pendek (1 baris), layar lebih besar: versi lengkap */}
                                 <span className="sm:hidden">{personal.currentlyShort}</span>
                                 <span className="hidden sm:inline">{personal.currently}</span>

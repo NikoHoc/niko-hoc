@@ -1,155 +1,106 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { ArrowUpRight, X } from "lucide-react";
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, ChevronUp, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { projects, quotes } from "../data/index";
 import ScrollReveal from "./ScrollReveal";
 import Marquee from "./Marquee";
 
 type ProjectType = (typeof projects)[number];
 
-// Kartu bergantian putih / gelap supaya tumpukannya kontras di atas latar biru
-const themes = [
-    { card: "bg-white text-gray-900", muted: "text-gray-600", accent: "text-blue-600", chip: "border-gray-200 bg-gray-100 text-gray-700", ghost: "border-gray-300 text-gray-900 hover:border-gray-900", number: "text-gray-200" },
-    { card: "bg-[#0b1426] text-white", muted: "text-gray-300", accent: "text-blue-400", chip: "border-white/10 bg-white/10 text-gray-200", ghost: "border-white/25 text-white hover:border-white", number: "text-white/10" },
-];
-
-// ===== Pengaturan efek tumpukan horizontal =====
-const STEP = 65; // jarak scroll per kartu (persen tinggi layar). Makin besar = pergantian makin pelan
-const HOLD = 30; // jarak scroll tambahan setelah kartu terakhir masuk, supaya tumpukan lengkap sempat terlihat
-
-// true di layar >= 768px
-const useIsDesktop = () => {
-    const query = "(min-width: 768px)";
-    const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(query).matches);
+// Jumlah kolom grid sesuai lebar layar: HP 1, tablet 2, desktop 3
+const useColumns = () => {
+    const get = () => (window.matchMedia("(min-width: 1024px)").matches ? 3 : window.matchMedia("(min-width: 768px)").matches ? 2 : 1);
+    const [columns, setColumns] = useState(get);
     useEffect(() => {
-        const mq = window.matchMedia(query);
-        const onChange = () => setIsDesktop(mq.matches);
-        mq.addEventListener("change", onChange);
-        return () => mq.removeEventListener("change", onChange);
+        const onResize = () => setColumns(get());
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
     }, []);
-    return isDesktop;
-};
-
-// ===== Gambar project: selalu utuh (tidak dipotong), sisa ruang diisi versi buram dari gambar yang sama =====
-const ProjectImage = ({ src, alt }: { src: string; alt: string }) => (
-    <div className="relative min-h-[100px] flex-1 overflow-hidden rounded-2xl bg-neutral-900 md:h-full md:flex-none">
-        <img src={src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
-        <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            className="relative h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
-        />
-    </div>
-);
-
-// Isi kartu muncul berurutan saat kartu masuk layar
-const contentStagger: Variants = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
-};
-const itemUp: Variants = {
-    hidden: { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+    return columns;
 };
 
 // ===== Satu kartu project =====
 type CardProps = {
     project: ProjectType;
-    index: number;
-    total: number;
-    arrived: MotionValue<number>;
-    peekRef: RefObject<number>;
-    peek: number;
-    stacked: boolean;
-    covered: boolean;
+    column: number; // posisi kolom (0, 1, 2) untuk efek berurutan kiri ke kanan
     onOpen: () => void;
-    onReveal: () => void;
 };
 
-const ProjectCard = ({ project, index, total, arrived, peekRef, peek, stacked, covered, onOpen, onReveal }: CardProps) => {
+const ProjectCard = ({ project, column, onOpen }: CardProps) => {
     const reduceMotion = useReducedMotion();
-    const theme = themes[index % themes.length];
     const isGithub = project.link.includes("github");
-    const visibleTools = project.tools.slice(0, 4);
+    const visibleTools = project.tools.slice(0, 3);
     const moreTools = project.tools.length - visibleTools.length;
 
-    // Kartu masuk dari kanan layar, berhenti sedikit di kanan kartu sebelumnya (tepi kiri kartu lama tetap mengintip)
-    const x = useTransform(arrived, (a) => {
-        if (index === 0) return 0;
-        const t = Math.min(Math.max(a - (index - 1), 0), 1);
-        const eased = 1 - (1 - t) * (1 - t);
-        return (1 - eased) * window.innerWidth + eased * index * peekRef.current;
-    });
-    // Kartu yang sudah tertimpa sedikit mengecil (efek kedalaman)
-    const scale = useTransform(arrived, (a) => 1 - 0.035 * Math.min(Math.max(a - index, 0), total - 1 - index));
+    // ===== Animasi masuk: sekali jalan (0,7 detik) begitu kartu masuk layar, tidak tergantung kecepatan scroll =====
+    // Naik + membesar + muncul, berurutan kiri ke kanan (kolom kanan sedikit tertunda).
+    // Saat kartu keluar layar, kartu disembunyikan lagi supaya animasinya diputar ulang waktu kembali.
+    const popVariants: Variants = {
+        hidden: { opacity: 0, y: 70, scale: 0.92 },
+        show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: column * 0.12 } },
+    };
 
     return (
         <motion.div
-            style={stacked ? { x, scale, width: `calc(100% - ${(total - 1) * peek}px)` } : undefined}
-            className={`${stacked ? "absolute inset-y-0 left-0 origin-left" : "relative h-[620px] md:h-[540px]"} ${covered ? "cursor-pointer" : ""}`}
-            // Kartu yang tertimpa: klik tepinya atau fokus keyboard ke dalamnya = geser kembali ke kartu itu
-            onClick={covered ? onReveal : undefined}
-            onFocusCapture={onReveal}
+            initial={reduceMotion ? false : "hidden"}
+            whileInView="show"
+            variants={popVariants}
+            viewport={{ amount: 0.25, margin: "-12% 0px -8% 0px" }}
+            className="w-full will-change-[transform,opacity] md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
         >
-            <motion.article
-                initial={reduceMotion ? false : "hidden"}
-                whileInView="show"
-                viewport={{ amount: 0.5 }}
-                variants={contentStagger}
-                // will-change-transform: kartu digambar sekali jadi "lapisan" sendiri, lalu digeser/dikecilkan oleh GPU (tidak digambar ulang tiap scroll)
-                className={`group flex h-full flex-col gap-4 overflow-hidden rounded-3xl p-4 will-change-transform shadow-[-18px_0_40px_rgba(2,6,23,0.35)] sm:p-6 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-8 ${theme.card}`}
-            >
-                <ProjectImage src={project.image} alt={project.title} />
+            <article className="group flex h-full flex-col rounded-3xl border border-white/10 bg-[#0b1426] p-3 transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-blue-400/40 hover:shadow-[0_24px_60px_-24px_rgba(59,130,246,0.55)]">
+                {/* GAMBAR: selalu utuh, sisa ruang diisi versi buram dari gambar yang sama */}
+                <div className="relative aspect-video overflow-hidden rounded-2xl bg-neutral-900">
+                    <img src={project.image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+                    <img
+                        src={project.image}
+                        alt={project.title}
+                        loading="lazy"
+                        className="relative h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                </div>
 
-                <div className="flex min-h-0 flex-col">
-                    <motion.div variants={itemUp} className="flex items-start justify-between gap-4">
-                        <p className={`pt-1 text-xs font-semibold uppercase tracking-wider ${theme.accent}`}>
-                            {project.subtitle} <span aria-hidden="true">·</span> {project.date}
-                        </p>
-                        <span aria-hidden="true" className={`font-display text-4xl leading-none md:text-7xl ${theme.number}`}>
-                            {String(index + 1).padStart(2, "0")}
-                        </span>
-                    </motion.div>
+                {/* ISI */}
+                <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                        {project.subtitle} <span aria-hidden="true" className="text-blue-400/50">·</span> <span className="text-gray-400">{project.date}</span>
+                    </p>
+                    <h3 className="mt-2 line-clamp-2 font-poppins text-xl font-bold leading-snug text-white">{project.title}</h3>
 
-                    <motion.h3 variants={itemUp} className="mt-1 line-clamp-2 font-poppins text-xl font-bold leading-tight md:text-3xl">
-                        {project.title}
-                    </motion.h3>
-
-                    {/* HP dengan layar pendek: deskripsi cukup 2 baris supaya isi kartu tidak terpotong */}
-                    <motion.p variants={itemUp} className={`mt-3 line-clamp-3 text-sm leading-relaxed max-md:[@media(max-height:720px)]:line-clamp-2 md:line-clamp-4 md:text-base ${theme.muted}`}>
-                        {project.description}
-                    </motion.p>
-
-                    <motion.ul variants={itemUp} className="mt-4 flex flex-wrap gap-2" aria-label="Tools">
+                    {/* Deskripsi & tech stack lengkap ada di jendela "View details"; di kartu cukup 3 tech stack + sisanya */}
+                    <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
                         {visibleTools.map((tool) => (
-                            <li key={tool} className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}>{tool}</li>
+                            <li key={tool} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-gray-300">{tool}</li>
                         ))}
                         {moreTools > 0 && (
-                            <li className={`rounded-full border border-dashed px-3 py-1 text-xs font-medium ${theme.chip}`}>+{moreTools} more</li>
+                            <li className="rounded-full border border-dashed border-white/15 px-3 py-1 text-xs font-medium text-gray-400">
+                                +{moreTools}
+                                <span className="sr-only"> more</span>
+                            </li>
                         )}
-                    </motion.ul>
+                    </ul>
 
-                    <motion.div variants={itemUp} className="mt-auto flex gap-3 pt-5">
+                    {/* TOMBOL: detail (buka jendela) + link keluar (lingkaran) */}
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-6">
                         <button
                             type="button"
                             onClick={onOpen}
-                            className={`inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${theme.ghost}`}
+                            className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-gray-900"
                         >
-                            Details
+                            View details
                         </button>
                         <a
                             href={project.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-blue-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-500 sm:flex-none sm:px-5"
+                            aria-label={isGithub ? `View code of ${project.title} on GitHub` : `Visit ${project.title}`}
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-500"
                         >
-                            {isGithub ? "View code" : "Visit site"}
-                            <ArrowUpRight size={16} aria-hidden="true" />
+                            <ArrowUpRight size={20} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
                         </a>
-                    </motion.div>
+                    </div>
                 </div>
-            </motion.article>
+            </article>
         </motion.div>
     );
 };
@@ -177,7 +128,7 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
             <motion.div
                 role="dialog"
@@ -195,7 +146,7 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
                     type="button"
                     onClick={onClose}
                     aria-label="Tutup detail project"
-                    className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/80"
+                    className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85"
                 >
                     <X size={20} aria-hidden="true" />
                 </button>
@@ -214,7 +165,7 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
                     <h3 className="mt-6 font-semibold">Overview</h3>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-300 sm:text-base">{project.description}</p>
 
-                    <h3 className="mt-6 font-semibold">Technologies</h3>
+                    <h3 className="mt-6 font-semibold">Tech Stack</h3>
                     <ul className="mt-3 flex flex-wrap gap-2">
                         {project.tools.map((tool) => (
                             <li key={tool} className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-medium text-gray-200 sm:text-sm">{tool}</li>
@@ -238,122 +189,144 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
     );
 };
 
+// Jumlah kartu yang tampil di awal (2 baris) dan tambahan tiap klik "Load more" (1 baris)
+const INITIAL_VISIBLE = 6;
+const LOAD_STEP = 3;
+
+// Project di luar 6 kartu pertama, dikelompokkan per 3 (satu kelompok = satu kali klik "Load more")
+const firstProjects = projects.slice(0, INITIAL_VISIBLE);
+const extraBatches = Array.from({ length: Math.ceil(Math.max(projects.length - INITIAL_VISIBLE, 0) / LOAD_STEP) }, (_, b) =>
+    projects.slice(INITIAL_VISIBLE + b * LOAD_STEP, INITIAL_VISIBLE + (b + 1) * LOAD_STEP)
+);
+
 const Project = () => {
-    const isDesktop = useIsDesktop();
+    const columns = useColumns();
     const reduceMotion = useReducedMotion();
-    const stacked = !reduceMotion;
-    const total = projects.length;
     const [modalData, setModalData] = useState<ProjectType | null>(null);
     const closeModal = useCallback(() => setModalData(null), []);
 
-    // Seberapa banyak tepi kartu lama yang mengintip
-    const peek = isDesktop ? 28 : 10;
+    // ===== Load more / Show less =====
+    // Tombol hanya muncul kalau project lebih dari 6.
+    // "Load more" membuka 1 kelompok (3 kartu); setelah semua terbuka, tombol berubah jadi "Show less" (kembali ke 6 kartu).
+    // Kelompok dibuka/ditutup dengan tinggi yang bergeser halus (bukan muncul/hilang mendadak), lalu layar ikut digeser pelan.
+    const [openBatches, setOpenBatches] = useState(0);
+    const hasMore = openBatches < extraBatches.length;
+    const batchRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const sectionRef = useRef<HTMLElement>(null);
+    const toggleRef = useRef<HTMLDivElement>(null);
+    const scrollBehavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
 
-    // Posisi menempel area kartu: tepat di tengah ruang layar di bawah navbar.
-    // Kalau layarnya pendek, minimal 16px di bawah navbar.
-    const stickyRef = useRef<HTMLDivElement>(null);
-    const navH = isDesktop ? 81 : 65;
-    const [stickyTop, setStickyTop] = useState(navH + 16);
-    useEffect(() => {
-        const el = stickyRef.current;
-        if (!el) return;
-        const update = () => {
-            const centered = navH + (window.innerHeight - navH - el.offsetHeight) / 2;
-            setStickyTop(Math.max(navH + 16, Math.round(centered)));
-        };
-        update();
-        const observer = new ResizeObserver(update);
-        observer.observe(el);
-        window.addEventListener("resize", update);
-        return () => {
-            observer.disconnect();
-            window.removeEventListener("resize", update);
-        };
-    }, [navH]);
+    // Matikan sementara "scroll anchoring" bawaan browser, supaya tidak melawan geseran layar kita saat tinggi halaman berubah
+    const pauseScrollAnchoring = () => {
+        const root = document.documentElement;
+        root.style.overflowAnchor = "none";
+        window.setTimeout(() => {
+            root.style.overflowAnchor = "";
+        }, 800);
+    };
 
-    const peekRef = useRef(peek);
-    const stickyTopRef = useRef(stickyTop);
-    useEffect(() => {
-        peekRef.current = peek;
-        stickyTopRef.current = stickyTop;
-    }, [peek, stickyTop]);
+    const loadMore = () => {
+        const batch = batchRefs.current[openBatches];
+        pauseScrollAnchoring();
+        setOpenBatches((count) => count + 1);
+        if (!batch) return;
+        // Posisi & tinggi baris baru (diukur dari isinya, karena kelompoknya masih tertutup saat tombol diklik)
+        const top = batch.getBoundingClientRect().top + window.scrollY;
+        const height = (batch.firstElementChild?.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
+        // Bawah tombol setelah baris baru terbuka (tombol ikut turun setinggi baris baru)
+        const toggleBottom = (toggleRef.current?.getBoundingClientRect().bottom ?? 0) + window.scrollY + height;
+        // Layar berisi kartu project + tombol: bawah tombol pas di bawah layar (sisa 24px), baris sebelumnya tetap terlihat di atasnya.
+        // Kalau baris baru lebih tinggi dari layar (HP: 3 kartu bertumpuk), cukup kartu pertamanya tepat di bawah navbar.
+        const alignBottom = toggleBottom - window.innerHeight + 24;
+        const alignTop = top - 76;
+        window.scrollTo({ top: Math.min(alignBottom, alignTop), behavior: scrollBehavior });
+    };
 
-    // "arrived" = berapa kartu yang sudah masuk (0 sampai total-1, boleh pecahan saat kartu sedang bergeser).
-    // Dihitung dari seberapa jauh area tumpukan sudah di-scroll sejak menempel.
-    const trackRef = useRef<HTMLDivElement>(null);
-    const spacerRef = useRef<HTMLDivElement>(null);
-    const scrollSpan = (total - 1) * STEP + HOLD;
-    const stepPx = () => ((spacerRef.current?.offsetHeight ?? 0) * STEP) / scrollSpan;
-    const { scrollY } = useScroll();
-    const arrived = useTransform(scrollY, () => {
-        const track = trackRef.current;
-        const step = stepPx();
-        if (!track || !step) return 0;
-        const scrolled = stickyTopRef.current - track.getBoundingClientRect().top;
-        return Math.min(Math.max(scrolled / step, 0), total - 1);
-    });
-    const barScale = useTransform(arrived, (a) => (a + 1) / total);
-    const [current, setCurrent] = useState(0);
-    useMotionValueEvent(arrived, "change", (a) => setCurrent(Math.round(a)));
-
-    // Geser halaman sampai kartu ke-i tampil paling depan
-    const revealCard = (i: number) => {
-        const track = trackRef.current;
-        if (!stacked || !track || Math.round(arrived.get()) === i) return;
-        const top = track.getBoundingClientRect().top + window.scrollY - stickyTopRef.current + i * stepPx();
-        window.scrollTo({ top, behavior: "smooth" });
+    const showLess = () => {
+        pauseScrollAnchoring();
+        setOpenBatches(0);
+        // Kembali ke awal section Projects (judul terlihat lagi), seperti baru masuk section ini
+        const section = sectionRef.current;
+        if (section) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: scrollBehavior });
     };
 
     return (
-        <section id="projects" className="bg-grain-blue pt-24 text-white">
-            {/* TUMPUKAN KARTU HORIZONTAL: judul + kartu menempel di tengah layar, scroll ke bawah = kartu berikutnya masuk dari kanan.
-                Judul ikut menempel, baru ter-scroll pergi setelah kartu terakhir selesai.
-                Spacer di bawahnya yang memberi jarak scroll (bukan margin, supaya area yang menempel tidak terdorong). */}
-            <div ref={trackRef}>
-                <div ref={stickyRef} className={stacked ? "sticky overflow-clip" : ""} style={stacked ? { top: stickyTop } : undefined}>
-                    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-                        {/* HEADER: masuk & keluar dari kiri; garis bawah sepanjang teks judul */}
-                        <ScrollReveal from="left" className="mb-6 md:mb-8">
-                            <div className="w-fit">
-                                <h2 className="mb-2 font-poppins text-4xl font-bold text-white">Projects</h2>
-                                <div className="h-0.5 w-full rounded-full bg-blue-300"></div>
-                            </div>
-                            <p className="mt-3 font-mono text-sm italic text-blue-100/70">// My recent works...</p>
-                        </ScrollReveal>
-
-                        <div className={stacked ? "relative h-[clamp(440px,calc(100svh-280px),620px)] md:h-[clamp(420px,calc(100svh-300px),540px)]" : "flex flex-col gap-6"}>
-                            {projects.map((project, index) => (
-                                <ProjectCard
-                                    key={project.id}
-                                    project={project}
-                                    index={index}
-                                    total={total}
-                                    arrived={arrived}
-                                    peekRef={peekRef}
-                                    peek={peek}
-                                    stacked={stacked}
-                                    covered={stacked && index < current}
-                                    onOpen={() => setModalData(project)}
-                                    onReveal={() => revealCard(index)}
-                                />
-                            ))}
-                        </div>
-
-                        {/* Penanda posisi: nomor project + garis progres */}
-                        {stacked && (
-                            <div className="mt-5 flex items-center gap-4">
-                                <span className="font-mono text-sm tabular-nums text-white">
-                                    {String(current + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-                                </span>
-                                <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/15">
-                                    <motion.div style={{ scaleX: barScale }} className="h-full origin-left bg-white" />
-                                </div>
-                                <span className="hidden text-xs uppercase tracking-widest text-blue-100/70 sm:block">Scroll</span>
-                            </div>
-                        )}
+        <section ref={sectionRef} id="projects" className="bg-grain-blue pt-24 text-white">
+            <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+                {/* HEADER: masuk & keluar dari kiri; garis bawah sepanjang teks judul */}
+                <ScrollReveal from="left" className="mb-12">
+                    <div className="w-fit">
+                        <h2 className="mb-2 font-poppins text-4xl font-bold text-white">Projects</h2>
+                        <div className="h-0.5 w-full rounded-full bg-blue-300"></div>
                     </div>
+                    <p className="mt-3 font-mono text-sm italic text-blue-100/70">// My recent works...</p>
+                </ScrollReveal>
+
+                {/* GRID KARTU: 3 per baris di desktop, 2 di tablet, 1 di HP. Baris terakhir yang tidak penuh diletakkan di tengah */}
+                <div id="project-grid">
+                    <div className="flex flex-wrap justify-center gap-6">
+                        {firstProjects.map((project, index) => (
+                            <ProjectCard
+                                key={project.id}
+                                project={project}
+                                column={index % columns}
+                                onOpen={() => setModalData(project)}
+                            />
+                        ))}
+                    </div>
+
+                    {/* KELOMPOK TAMBAHAN (3 kartu per klik). Tertutup = tinggi 0, terbuka = tinggi penuh, berpindah halus 0,5 detik.
+                        overflow-clip-margin memberi ruang 40px untuk bayangan kartu saat terbuka */}
+                    {extraBatches.map((batch, b) => {
+                        const open = b < openBatches;
+                        return (
+                            <div
+                                key={b}
+                                ref={(el) => {
+                                    batchRefs.current[b] = el;
+                                }}
+                                inert={!open}
+                                className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                            >
+                                <div className={`min-h-0 overflow-clip ${open ? "[overflow-clip-margin:40px]" : ""}`}>
+                                    <div className="flex flex-wrap justify-center gap-6 pt-6">
+                                        {batch.map((project, index) => (
+                                            <ProjectCard
+                                                key={project.id}
+                                                project={project}
+                                                column={index % columns}
+                                                onOpen={() => setModalData(project)}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
-                {stacked && <div ref={spacerRef} aria-hidden="true" style={{ height: `${scrollSpan}svh` }} />}
+
+                {/* TOMBOL LOAD MORE / SHOW LESS: diapit garis tipis yang memudar ke samping */}
+                {extraBatches.length > 0 && (
+                    <div ref={toggleRef} className="mt-12 flex items-center gap-4">
+                        <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-white/25" />
+                        <button
+                            type="button"
+                            onClick={hasMore ? loadMore : showLess}
+                            aria-controls="project-grid"
+                            className="group/toggle inline-flex min-h-12 shrink-0 items-center gap-3 rounded-full border border-white/20 bg-white/5 py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-gray-900"
+                        >
+                            {hasMore ? "Load more" : "Show less"}
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white">
+                                {hasMore ? (
+                                    <ChevronDown size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/toggle:translate-y-0.5" />
+                                ) : (
+                                    <ChevronUp size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/toggle:-translate-y-0.5" />
+                                )}
+                            </span>
+                        </button>
+                        <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-white/25" />
+                    </div>
+                )}
             </div>
 
             {/* PITA QUOTE: selebar layar, menempel langsung ke section berikutnya */}

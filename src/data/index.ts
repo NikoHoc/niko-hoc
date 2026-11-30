@@ -133,7 +133,7 @@ export const projects = [
     date: "2026",
     description: "Developed a multi-branch POS web system and a mobile ordering app as my Final Year Project to digitize operations at my family's restaurant. The system features a user-friendly internal staff dashboard paired with an online ordering app that includes an integrated payment gateway. Built using a RESTful API for seamless data communication, the platform is reliably deployed on Hostinger. Impact & Results: Accelerated operational efficiency with 92% faster receipt generation and a 97% reduction in daily reporting time.",
     image: projectSkripsi,
-    tools: ["Next.js", "React.js", "Node.js", "Express.js", "React Native", "Expo Go", "Supabase", "Midtrans", "Hostinger"],
+    tools: ["Next.js", "Node.js", "Express.js", "React Native", "Expo Go", "Supabase", "Midtrans", "Hostinger"],
     link: "https://github.com/NikoHoc/fyp-frontend-web"
   },
   {
@@ -161,9 +161,9 @@ export const projects = [
     title: "Easy Kos",
     subtitle: "University Course Project",
     date: "2024",
-    description: "A comprehensive boarding house management system for my class final project serving admins, owners, and tenants. Features a seamless payment gateway integration via Midtrans and a modern, responsive UI built with DaisyUI.",
+    description: "A comprehensive boarding house management system for my class final project serving admins, owners, and tenants. Features a seamless payment gateway integration via Midtrans and a modern, responsive UI built with daisyUI.",
     image: project3,
-    tools: ["Laravel", "PHP", "Tailwind CSS", "DaisyUI", "MySQL", "Midtrans"],
+    tools: ["Laravel", "PHP", "Tailwind CSS", "daisyUI", "MySQL", "Midtrans"],
     link: "https://github.com/NikoHoc/easy-kos"
   },
   {

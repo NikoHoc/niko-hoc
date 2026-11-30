@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, ChevronUp, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 import { projects, quotes } from "../data/index";
 import ScrollReveal from "./ScrollReveal";
 import Marquee from "./Marquee";
@@ -40,13 +40,19 @@ const ProjectCard = ({ project, column, onOpen }: CardProps) => {
         show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: column * 0.12 } },
     };
 
+    // Yang dipantau masuk/keluar layar adalah pembungkus luar yang TIDAK ikut bergerak.
+    // Kalau kartu yang bergerak itu sendiri yang dipantau, saat posisi scroll pas di batas kartu bisa
+    // bolak-balik muncul/hilang (flicker): turun 70px -> masuk layar lagi -> naik -> keluar lagi.
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const inView = useInView(wrapperRef, { amount: 0.25, margin: "-12% 0px -8% 0px" });
+
     return (
+        <div ref={wrapperRef} className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
         <motion.div
             initial={reduceMotion ? false : "hidden"}
-            whileInView="show"
+            animate={reduceMotion || inView ? "show" : "hidden"}
             variants={popVariants}
-            viewport={{ amount: 0.25, margin: "-12% 0px -8% 0px" }}
-            className="w-full will-change-[transform,opacity] md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+            className="h-full will-change-[transform,opacity]"
         >
             <article className="group flex h-full flex-col rounded-3xl border border-white/10 bg-[#0b1426] p-3 transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-blue-400/40 hover:shadow-[0_24px_60px_-24px_rgba(59,130,246,0.55)]">
                 {/* GAMBAR: selalu utuh, sisa ruang diisi versi buram dari gambar yang sama */}
@@ -102,6 +108,7 @@ const ProjectCard = ({ project, column, onOpen }: CardProps) => {
                 </div>
             </article>
         </motion.div>
+        </div>
     );
 };
 

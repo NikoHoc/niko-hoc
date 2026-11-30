@@ -96,10 +96,10 @@ const Contact = () => {
                         </motion.p>
 
                         <ScrollReveal from="left">
-                            <p className="mt-6 max-w-xl whitespace-pre-line text-base leading-relaxed text-gray-600 md:text-lg">
+                            <p className="mt-6 max-w-xl whitespace-pre-line text-base leading-relaxed text-gray-700 md:text-lg">
                                 {personal.contact.description}
                             </p>
-                            <p className="mt-4 flex items-center gap-2 text-sm font-medium text-gray-500">
+                            <p className="mt-4 flex items-center gap-2 text-sm font-medium text-gray-600">
                                 <MapPin size={16} aria-hidden="true" />
                                 Based in {personal.contact.location}
                             </p>
@@ -130,7 +130,7 @@ const Contact = () => {
                             </div>
 
                             <div className="mt-8">
-                                <p className="text-xs font-medium text-gray-500">Find me on</p>
+                                <p className="text-xs font-medium text-gray-600">Find me on</p>
                                 <div className="mt-3 flex gap-3">
                                     {socialLinks.map(({ label, href, Icon, brand }) => (
                                         <a

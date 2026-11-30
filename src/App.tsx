@@ -51,8 +51,8 @@ function App() {
             <About />
             <Journey />
             <Project />
+            <Tools />
             <main className="md:pt-0 px-4 max-w-7xl mx-auto">
-              <Tools />
               <Contact />
             </main>
             <Footer />

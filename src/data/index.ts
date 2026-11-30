@@ -5,7 +5,7 @@ import {
   SiExpo, SiPostman, SiGithub
 } from "react-icons/si";
 import { VscVscode } from "react-icons/vsc";
-import { FaWallet } from "react-icons/fa";
+import MidtransIcon from "../components/icons/MidtransIcon";
 
 import project1 from '../assets/project-1.webp';
 import project2 from '../assets/project-2.jpg';
@@ -177,29 +177,38 @@ export const projects = [
     link: "https://github.com/NikoHoc/mocktify"
   },
 ];
+// Kelompok untuk tab filter di section Tools (satu tool boleh masuk lebih dari satu kelompok)
+export const toolGroups = ["Frontend", "Backend", "Mobile", "Database", "Payment", "Tools"] as const;
+
+// color = warna logo (untuk kotak gelap), glow = warna cahaya saat kotak di-hover (warna brand), isFavorite = dipakai sehari-hari (titik biru)
 export const toolsData = [
-  { name: "HTML5", category: "Markup Language", icon: SiHtml5, color: "text-orange-600", isFavorite: false },
-  { name: "CSS3", category: "Style Sheet", icon: SiCss3, color: "text-blue-600", isFavorite: false },
-  { name: "JavaScript", category: "Programming Language", icon: SiJavascript, color: "text-yellow-400", isFavorite: true },
-  { name: "MySQL", category: "Relational Database", icon: SiMysql, color: "text-blue-500", isFavorite: false },
-  { name: "PostgreSQL", category: "Relational Database", icon: SiPostgresql, color: "text-blue-400", isFavorite: true },
-  { name: "PHP", category: "Programming Language", icon: SiPhp, color: "text-indigo-500", isFavorite: false },
-  { name: "Laravel", category: "PHP Framework", icon: SiLaravel, color: "text-red-600", isFavorite: false },
-  { name: "GitHub", category: "Version Control", icon: SiGithub, color: "text-gray-800 dark:text-white", isFavorite: true },
-  { name: "Tailwind CSS", category: "CSS Framework", icon: SiTailwindcss, color: "text-cyan-400", isFavorite: true },
-  { name: "Kotlin", category: "Programming Language", icon: SiKotlin, color: "text-purple-600", isFavorite: false },
-  { name: "TypeScript", category: "Programming Language", icon: SiTypescript, color: "text-blue-500", isFavorite: true },
-  { name: "React.js", category: "JavaScript Library", icon: SiReact, color: "text-cyan-400", isFavorite: true },
-  { name: "Next.js", category: "React Framework", icon: SiNextdotjs, color: "text-black dark:text-white", isFavorite: true },
-  { name: "Node.js", category: "JavaScript Runtime", icon: SiNodedotjs, color: "text-green-600", isFavorite: true },
-  { name: "Express.js", category: "Node.js Framework", icon: SiExpress, color: "text-gray-400", isFavorite: true },
-  { name: "Supabase", category: "Backend-as-a-Service", icon: SiSupabase, color: "text-emerald-500", isFavorite: true },
-  { name: "React Native", category: "Mobile Framework", icon: SiReact, color: "text-cyan-400", isFavorite: true },
-  { name: "Expo Go", category: "React Native Toolchain", icon: SiExpo, color: "text-black dark:text-white", isFavorite: true },
-  { name: "NativeWind", category: "Styling System", icon: SiTailwindcss, color: "text-cyan-400", isFavorite: true },
-  { name: "Midtrans", category: "Payment Gateway", icon: FaWallet, color: "text-blue-500", isFavorite: true },
-  { name: "Postman", category: "API Platform", icon: SiPostman, color: "text-orange-500", isFavorite: false },
-  { name: "VS Code", category: "Code Editor", icon: VscVscode, color: "text-blue-500", isFavorite: true },
-  { name: "Figma", category: "Design Tool", icon: SiFigma, color: "text-rose-500", isFavorite: false },
-  { name: "Canva", category: "Design Tool", icon: SiCanva, color: "text-teal-400", isFavorite: false },
+  // Frontend
+  { name: "HTML5", category: "Markup Language", icon: SiHtml5, color: "text-orange-600", glow: "#E34F26", isFavorite: false, groups: ["Frontend"] },
+  { name: "CSS3", category: "Style Sheet", icon: SiCss3, color: "text-blue-600", glow: "#1572B6", isFavorite: false, groups: ["Frontend"] },
+  { name: "JavaScript", category: "Programming Language", icon: SiJavascript, color: "text-yellow-400", glow: "#F7DF1E", isFavorite: true, groups: ["Frontend", "Backend"] },
+  { name: "TypeScript", category: "Programming Language", icon: SiTypescript, color: "text-blue-600", glow: "#3178C6", isFavorite: true, groups: ["Frontend", "Backend"] },
+  { name: "React.js", category: "JavaScript Library", icon: SiReact, color: "text-cyan-500", glow: "#61DAFB", isFavorite: true, groups: ["Frontend"] },
+  { name: "Next.js", category: "React Framework", icon: SiNextdotjs, color: "text-white", glow: "#94A3B8", isFavorite: true, groups: ["Frontend"] },
+  { name: "Tailwind CSS", category: "CSS Framework", icon: SiTailwindcss, color: "text-cyan-500", glow: "#38BDF8", isFavorite: true, groups: ["Frontend"] },
+  // Backend
+  { name: "Node.js", category: "JavaScript Runtime", icon: SiNodedotjs, color: "text-green-600", glow: "#5FA04E", isFavorite: true, groups: ["Backend"] },
+  { name: "Express.js", category: "Node.js Framework", icon: SiExpress, color: "text-gray-200", glow: "#94A3B8", isFavorite: true, groups: ["Backend"] },
+  { name: "PHP", category: "Programming Language", icon: SiPhp, color: "text-indigo-500", glow: "#777BB4", isFavorite: false, groups: ["Backend"] },
+  { name: "Laravel", category: "PHP Framework", icon: SiLaravel, color: "text-red-600", glow: "#FF2D20", isFavorite: false, groups: ["Backend"] },
+  { name: "Supabase", category: "Backend-as-a-Service", icon: SiSupabase, color: "text-emerald-500", glow: "#3ECF8E", isFavorite: true, groups: ["Backend", "Database"] },
+  { name: "Midtrans", category: "Payment Gateway", icon: MidtransIcon, color: "", glow: "#2F80C1", isFavorite: true, groups: ["Payment"] },
+  // Mobile
+  { name: "React Native", category: "Mobile Framework", icon: SiReact, color: "text-cyan-500", glow: "#61DAFB", isFavorite: true, groups: ["Mobile"] },
+  { name: "Expo Go", category: "React Native Toolchain", icon: SiExpo, color: "text-white", glow: "#94A3B8", isFavorite: true, groups: ["Mobile"] },
+  { name: "NativeWind", category: "Styling System", icon: SiTailwindcss, color: "text-cyan-500", glow: "#38BDF8", isFavorite: true, groups: ["Mobile"] },
+  { name: "Kotlin", category: "Programming Language", icon: SiKotlin, color: "text-purple-600", glow: "#7F52FF", isFavorite: false, groups: ["Mobile"] },
+  // Database
+  { name: "PostgreSQL", category: "Relational Database", icon: SiPostgresql, color: "text-blue-500", glow: "#4169E1", isFavorite: true, groups: ["Database"] },
+  { name: "MySQL", category: "Relational Database", icon: SiMysql, color: "text-sky-400", glow: "#4479A1", isFavorite: false, groups: ["Database"] },
+  // Tools
+  { name: "GitHub", category: "Version Control", icon: SiGithub, color: "text-white", glow: "#94A3B8", isFavorite: true, groups: ["Tools"] },
+  { name: "VS Code", category: "Code Editor", icon: VscVscode, color: "text-blue-500", glow: "#007ACC", isFavorite: true, groups: ["Tools"] },
+  { name: "Postman", category: "API Platform", icon: SiPostman, color: "text-orange-500", glow: "#FF6C37", isFavorite: false, groups: ["Tools"] },
+  { name: "Figma", category: "Design Tool", icon: SiFigma, color: "text-rose-500", glow: "#F24E1E", isFavorite: false, groups: ["Tools"] },
+  { name: "Canva", category: "Design Tool", icon: SiCanva, color: "text-teal-500", glow: "#00C4CC", isFavorite: false, groups: ["Tools"] },
 ];

@@ -115,9 +115,12 @@ const Hero = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={label}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-300 transition-colors hover:border-blue-500/60 hover:bg-blue-500/10 hover:text-white"
+                            // Gaya "liquid glass": kaca bening buram + garis tepi terang + pantulan cahaya di atas.
+                            // Hover: cahaya putih lembut di sekeliling kotak & ikon, kotak sedikit terangkat (tanpa isi warna)
+                            className="group relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 text-gray-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(255,255,255,0.06),0_8px_24px_-10px_rgba(0,0,0,0.6)] backdrop-blur-md backdrop-saturate-150 transition-[box-shadow,border-color,color,translate] duration-300 hover:-translate-y-0.5 hover:border-white/50 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_0_18px_rgba(255,255,255,0.35),0_0_36px_rgba(255,255,255,0.15)] focus-visible:border-white/50 focus-visible:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_0_18px_rgba(255,255,255,0.35),0_0_36px_rgba(255,255,255,0.15)]"
                         >
-                            <Icon size={20} aria-hidden="true" />
+                            <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-1/2 rounded-t-[14px] bg-gradient-to-b from-white/25 to-transparent" />
+                            <Icon size={20} aria-hidden="true" className="relative transition-[filter] duration-300 group-hover:drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
                         </a>
                     ))}
                 </motion.div>

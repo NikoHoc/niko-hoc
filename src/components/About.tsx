@@ -69,7 +69,7 @@ const About = () => {
     }, [whoVisible, reduceMotion, animateShine, shineRef]);
 
     return (
-        <section id="about" className="relative bg-grain-dark pt-20 overflow-hidden">
+        <section id="about" className="relative bg-grain-dark pt-24 overflow-hidden">
             {/* Sambungan dari hero: warna polos yang perlahan memudar, supaya tekstur & cahaya biru muncul bertahap (tidak terpotong) */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#121316] to-transparent" aria-hidden="true" />
 

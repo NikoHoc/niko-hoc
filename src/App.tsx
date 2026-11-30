@@ -41,18 +41,19 @@ function App() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8 }}
           >
+            {/* Garis progres scroll di atas halaman: tipis, biru neon dengan cahaya lembut */}
             <motion.div
-              className="fixed top-0 left-0 right-0 h-1.5 bg-blue-500 origin-left z-100 shadow-[0_0_15px_rgba(59,130,246,0.8)]"
+              className="fixed top-0 left-0 right-0 h-[3px] bg-blue-400 origin-left z-100 shadow-[0_0_6px_rgba(96,165,250,0.9),0_0_14px_rgba(59,130,246,0.6)]"
               style={{ scaleX }}
             />
 
             <Navbar />
-            <Hero />
-            <About />
-            <Journey />
-            <Project />
-            <Tools />
-            <main className="md:pt-0 px-4 max-w-7xl mx-auto">
+            <main>
+              <Hero />
+              <About />
+              <Journey />
+              <Project />
+              <Tools />
               <Contact />
             </main>
             <Footer />

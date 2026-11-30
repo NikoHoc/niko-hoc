@@ -11,7 +11,7 @@ import project1 from '../assets/project-1.webp';
 import project2 from '../assets/project-2.jpg';
 import project3 from '../assets/project-3.png';
 import project4 from '../assets/project-4.jpg';
-import projectSkripsi from '../assets/project-skripsi.png'
+import projectSkripsi from '../assets/project-skripsi.webp'
 
 // Foto Journey: semua file .webp di src/assets/journey/<folder>/ otomatis terbaca,
 // lalu diurutkan berdasarkan nomor nama file (1.webp, 2.webp, 3.webp, ...)
@@ -22,8 +22,8 @@ const journeyPhotos = (folder: string) =>
         .sort((a, b) => parseInt(a.split('/').pop()!) - parseInt(b.split('/').pop()!))
         .map((path) => journeyPhotoFiles[path]);
 
+// Menu navbar (Home tidak perlu: klik logo NIKOHOC sudah kembali ke atas)
 export const navLinks = [
-    { name: "Home", href: "home" },
     { name: "About", href: "about" },
     { name: "Journey", href: "journey" },
     { name: "Projects", href: "projects" },
@@ -54,6 +54,7 @@ export const personal = {
     ],
     contact: {
         headline: "Got an Idea? Let's Talk!",
+        ctaLines: ["Got an idea?", "Let's talk."], // judul raksasa di section Contact (baris ke-2 berwarna biru)
         description: "Open for new opportunities and collaborations. Have a project in mind? Let's build something amazing together!\nP.S. Always open to chat about coding, market conditions, or trading, and investing.",
         phone: "+62 812-5702-6600",
         location: "Surabaya, Indonesia"
@@ -64,6 +65,7 @@ export const personal = {
         instagram: "https://www.instagram.com/niko_hoc/",
         linkedin: "https://www.linkedin.com/in/nikohoc/",
         github: "https://www.github.com/nikohoc",
+        discord: "https://discord.com/users/467926554245332993",
     }
 };
 
@@ -72,6 +74,7 @@ export const quotes = {
     v1: ["Work hard", "Study well", "Eat and sleep plenty"],
     v2: ["Consistency", "Discipline"],
     v3: ["Keep moving forward"], // di bawah section Journey
+    v4: ["Stay curious", "Keep learning"], // di bawah section Tools
 };
 
 export const journey = [

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import icon from '../assets/nikohoc-icon.png';
+import icon from '../assets/nikohoc-icon.webp';
 
 export default function SplashScreen({ onLoadingComplete }: { onLoadingComplete: () => void }) {
   return (

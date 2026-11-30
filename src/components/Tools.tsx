@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "framer-motion";
-import { toolGroups, toolsData } from "../data/index";
+import { quotes, toolGroups, toolsData } from "../data/index";
 import ScrollReveal from "./ScrollReveal";
+import Marquee from "./Marquee";
 
 type Filter = "All" | (typeof toolGroups)[number];
 const FILTERS: Filter[] = ["All", ...toolGroups];
@@ -83,7 +84,7 @@ const Tools = () => {
     };
 
     return (
-        <section id="tools" className="bg-grain-dark pt-24 pb-24 text-white">
+        <section id="tools" className="bg-grain-dark pt-24 text-white">
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
                 {/* HEADER: masuk & keluar dari kiri; garis bawah sepanjang teks judul */}
                 <ScrollReveal from="left" className="mb-10">
@@ -208,6 +209,11 @@ const Tools = () => {
                         </AnimatePresence>
                     </div>
                 </motion.div>
+            </div>
+
+            {/* PITA QUOTE: selebar layar, menempel langsung ke section berikutnya */}
+            <div className="mt-12">
+                <Marquee items={quotes.v4} duration={45} />
             </div>
         </section>
     );

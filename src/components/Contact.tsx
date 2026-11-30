@@ -1,223 +1,214 @@
-import { useState } from "react";
-import { Mail, Phone, MapPin, Copy, Check, Send, Github, Linkedin, Instagram } from "lucide-react";
-import { personal } from "../data/index"; 
-import { motion, type Variants } from "framer-motion";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Mail, MapPin, Send } from "lucide-react";
+import { FaDiscord, FaGithub, FaInstagram, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
+import { motion, useAnimate, useInView, useReducedMotion, type Variants } from "framer-motion";
+import { personal } from "../data/index";
+import ScrollReveal from "./ScrollReveal";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Nomor WhatsApp untuk link wa.me (hanya angka): "+62 812-5702-6600" -> "6281257026600"
+const whatsappNumber = personal.contact.phone.replace(/\D/g, "");
+
+// Sosial media + warna brand masing-masing (dipakai saat hover). Link yang masih kosong tidak ditampilkan.
+const socialLinks = [
+    { label: "GitHub", href: personal.socials.github, Icon: FaGithub, brand: "#181717" },
+    { label: "LinkedIn", href: personal.socials.linkedin, Icon: FaLinkedinIn, brand: "#0A66C2" },
+    { label: "Instagram", href: personal.socials.instagram, Icon: FaInstagram, brand: "linear-gradient(45deg, #F58529, #DD2A7B, #8134AF)" },
+    { label: "Discord", href: personal.socials.discord, Icon: FaDiscord, brand: "#5865F2" },
+].filter((social) => social.href);
+
+// Judul raksasa: tiap baris "naik" dari balik garis bawahnya, berurutan
+const lineReveal: Variants = {
+    hidden: { y: "105%" },
+    show: (i: number) => ({ y: "0%", transition: { duration: 0.9, ease: EASE, delay: i * 0.12 } }),
+};
+
+const inputClass =
+    "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-gray-500 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30";
+
+// ===== Tombol bulat panjang dengan efek hover "mengisi dari kiri" (sama seperti tombol Resume di navbar) =====
+const sweepButton =
+    "group relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full px-6 font-semibold transition-colors duration-500";
+const sweepFill =
+    "absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100";
 
 const Contact = () => {
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        subject: "",
-        message: ""
-    });
+    const reduceMotion = useReducedMotion();
+    const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
 
-    const [copiedItem, setCopiedItem] = useState<string | null>(null);
+    // ===== Kilau di kartu form (sama seperti kartu Who am I di About): menyapu kiri ke kanan tiap beberapa detik =====
+    // Hanya berjalan selama kartu terlihat di layar
+    const formRef = useRef<HTMLFormElement>(null);
+    const formVisible = useInView(formRef, { amount: 0.3 });
+    const [shineRef, animateShine] = useAnimate<HTMLSpanElement>();
+    useEffect(() => {
+        if (!formVisible || reduceMotion || !shineRef.current) return;
+        const controls = animateShine(
+            shineRef.current,
+            { x: ["-120%", "260%"] },
+            { duration: 1.4, ease: "easeInOut", repeat: Infinity, repeatDelay: 3 }
+        );
+        return () => controls.stop();
+    }, [formVisible, reduceMotion, animateShine, shineRef]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    // Form membuka aplikasi email pengunjung dengan pesan yang sudah terisi
+    const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        const mailtoLink = `mailto:${personal.socials.email_address}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`)}`;
-        window.location.href = mailtoLink;
-    };
-
-    const handleCopy = (text: string, type: string) => {
-        navigator.clipboard.writeText(text);
-        setCopiedItem(type);
-        setTimeout(() => setCopiedItem(null), 2000); 
-    };
-
-    // 1. Variant untuk Header
-    const headerVariants: Variants = {
-        hidden: { opacity: 0, y: 30 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-    };
-
-    // 2. Variant untuk Form (Muncul dari kiri)
-    const formVariants: Variants = {
-        hidden: { opacity: 0, x: -30 },
-        visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: "easeOut", delay: 0.2 } }
-    };
-
-    // 3. Variant untuk Container Kartu Kontak Kanan (Stagger)
-    const rightColVariants: Variants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.15,
-                delayChildren: 0.4
-            }
-        }
-    };
-
-    // 4. Variant untuk Masing-masing Kartu (Muncul dari kanan)
-    const cardVariants: Variants = {
-        hidden: { opacity: 0, x: 30 },
-        visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" } }
+        const body = `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`;
+        window.location.href = `mailto:${personal.socials.email_address}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
     };
 
     return (
-        <section id="contact" className="py-20 flex flex-col items-start gap-8 max-w-7xl mx-auto w-full overflow-hidden">
-            
-            {/* HEADER */}
-            <motion.div 
-                className="flex flex-col items-start w-full"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={headerVariants}
-            >
-                <h1 className="font-poppins font-bold text-4xl text-white mb-2">
-                    Contact
-                </h1>
-                <div className="h-0.5 w-24 bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.8)] rounded-full mb-6"></div>
-                <h2 className="text-2xl font-bold text-blue-500 mb-2">
-                    {personal.contact.headline}
-                </h2>
-                <p className="text-gray-400 text-base md:text-lg leading-relaxed max-w-3xl whitespace-pre-line">
-                    {personal.contact.description}
-                </p>
-            </motion.div>
+        <section id="contact" className="overflow-hidden bg-grain pt-24 pb-24 text-gray-900">
+            <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+                {/* HEADER: masuk & keluar dari kiri; garis bawah sepanjang teks judul */}
+                <ScrollReveal from="left" className="mb-10">
+                    <div className="w-fit">
+                        <h2 className="mb-2 font-poppins text-4xl font-bold text-gray-900">Contact</h2>
+                        <div className="h-0.5 w-full rounded-full bg-blue-600"></div>
+                    </div>
+                    <p className="mt-3 font-mono text-sm italic text-gray-600">// Let's work together...</p>
+                </ScrollReveal>
 
-            <div className="w-full grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10 mt-4">
-                
-                {/* KOLOM KIRI (FORM) */}
-                <motion.div 
-                    className="lg:col-span-3 bg-neutral-900 border border-neutral-800 rounded-2xl p-6 md:p-8 shadow-lg flex flex-col justify-center"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.3 }}
-                    variants={formVariants}
-                >
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div className="flex flex-col gap-1.5">
-                                <label htmlFor="name" className="text-sm font-medium text-gray-300">Your Name</label>
-                                <input 
-                                    type="text" id="name" name="name" required
-                                    value={formData.name} onChange={handleChange}
-                                    className="bg-neutral-950 border border-neutral-800 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition-colors" 
-                                    placeholder="Name" 
-                                />
+                <div className="grid items-start gap-10 lg:grid-cols-12">
+                    {/* KIRI: judul raksasa, deskripsi, tombol Email & WhatsApp, sosial media */}
+                    <div className="lg:col-span-6">
+                        {/* Judul raksasa (font sama dengan NIKO/HOC di hero).
+                            Pemicu animasi ada di blok judulnya (selalu terlihat), bukan di tiap baris yang masih tersembunyi */}
+                        <motion.p
+                            initial={reduceMotion ? false : "hidden"}
+                            whileInView="show"
+                            viewport={{ amount: 0.5 }}
+                            className="font-display uppercase leading-[0.9] tracking-wide text-[15vw] sm:text-[12vw] lg:text-[5.5rem] xl:text-[6.5rem]"
+                        >
+                            {personal.contact.ctaLines.map((line, i) => (
+                                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                                    <motion.span className={`block ${i === 1 ? "text-blue-600" : "text-gray-900"}`} custom={i} variants={lineReveal}>
+                                        {line}
+                                    </motion.span>
+                                </span>
+                            ))}
+                        </motion.p>
+
+                        <ScrollReveal from="left">
+                            <p className="mt-6 max-w-xl whitespace-pre-line text-base leading-relaxed text-gray-600 md:text-lg">
+                                {personal.contact.description}
+                            </p>
+                            <p className="mt-4 flex items-center gap-2 text-sm font-medium text-gray-500">
+                                <MapPin size={16} aria-hidden="true" />
+                                Based in {personal.contact.location}
+                            </p>
+
+                            {/* Tombol langsung (email & nomor tidak ditampilkan mentah, cukup tombolnya).
+                                Dua-duanya putih dengan ikon berwarna, supaya tombol biru "Send message" tetap jadi yang paling menonjol */}
+                            <div className="mt-8 flex flex-wrap gap-3">
+                                {/* Email: saat hover terisi biru dari kiri, teks & ikon jadi putih */}
+                                <a
+                                    href={personal.socials.gmail}
+                                    className={`${sweepButton} border border-gray-200 bg-white text-gray-900 shadow-sm hover:border-blue-600 hover:text-white focus-visible:text-white`}
+                                >
+                                    <span aria-hidden="true" className={`${sweepFill} bg-blue-600`} />
+                                    <Mail size={18} aria-hidden="true" className="relative text-blue-600 transition-colors duration-500 group-hover:text-white group-focus-visible:text-white" />
+                                    <span className="relative">Email me</span>
+                                </a>
+                                {/* WhatsApp: saat hover terisi hijau WhatsApp dari kiri, teks tetap gelap supaya terbaca */}
+                                <a
+                                    href={`https://wa.me/${whatsappNumber}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`${sweepButton} border border-gray-200 bg-white text-gray-900 shadow-sm hover:border-[#25D366]`}
+                                >
+                                    <span aria-hidden="true" className={`${sweepFill} bg-[#25D366]`} />
+                                    <FaWhatsapp size={19} aria-hidden="true" className="relative text-[#25D366] transition-colors duration-500 group-hover:text-gray-900 group-focus-visible:text-gray-900" />
+                                    <span className="relative">Chat on WhatsApp</span>
+                                </a>
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                <label htmlFor="email" className="text-sm font-medium text-gray-300">Your Email</label>
-                                <input 
-                                    type="email" id="email" name="email" required
-                                    value={formData.email} onChange={handleChange}
-                                    className="bg-neutral-950 border border-neutral-800 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition-colors" 
-                                    placeholder="Email" 
-                                />
+
+                            <div className="mt-8">
+                                <p className="text-xs font-medium text-gray-500">Find me on</p>
+                                <div className="mt-3 flex gap-3">
+                                    {socialLinks.map(({ label, href, Icon, brand }) => (
+                                        <a
+                                            key={label}
+                                            href={href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={label}
+                                            // Hover: warna brand naik dari bawah, ikon jadi putih, kotak sedikit terangkat
+                                            className="group relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-700 shadow-sm transition-[color,border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-transparent hover:text-white focus-visible:text-white"
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                style={{ background: brand }}
+                                                className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-300 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
+                                            />
+                                            <Icon size={19} aria-hidden="true" className="relative" />
+                                        </a>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="subject" className="text-sm font-medium text-gray-300">Subject</label>
-                            <input 
-                                type="text" id="subject" name="subject" required
-                                value={formData.subject} onChange={handleChange}
-                                className="bg-neutral-950 border border-neutral-800 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition-colors" 
-                                placeholder="Collaboration / Project Inquiry" 
+                        </ScrollReveal>
+                    </div>
+
+                    {/* KANAN: form dalam kartu gelap dengan kilau, sejajar dengan judul raksasa */}
+                    <ScrollReveal from="right" className="lg:col-span-6">
+                        <form
+                            ref={formRef}
+                            onSubmit={handleSubmit}
+                            className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#16264a] via-[#0b1426] to-[#0b1426] p-6 text-white shadow-[0_30px_60px_-30px_rgba(11,20,38,0.6)] sm:p-8"
+                        >
+                            <motion.span
+                                ref={shineRef}
+                                aria-hidden="true"
+                                style={{ x: "-120%", skewX: -12 }}
+                                className="pointer-events-none absolute inset-y-0 left-0 w-[45%] bg-[linear-gradient(105deg,transparent_0%,rgba(147,197,253,0.10)_40%,rgba(255,255,255,0.16)_50%,rgba(147,197,253,0.10)_60%,transparent_100%)]"
                             />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="message" className="text-sm font-medium text-gray-300">Message</label>
-                            <textarea 
-                                id="message" name="message" rows={5} required
-                                value={formData.message} onChange={handleChange}
-                                className="bg-neutral-950 border border-neutral-800 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition-colors resize-none" 
-                                placeholder="Let's talk about..." 
-                            ></textarea>
-                        </div>
-                        <button 
-                            type="submit" 
-                            className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition-all active:scale-95 mt-2"
-                        >
-                            <Send size={18} />
-                            Send Message
-                        </button>
-                    </form>
-                </motion.div>
 
-                {/* KOLOM KANAN (KARTU KONTAK) */}
-                <motion.div 
-                    className="lg:col-span-2 flex flex-col gap-4 justify-between h-full"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.3 }}
-                    variants={rightColVariants}
-                >
-                    <motion.div variants={cardVariants} className="group flex items-center justify-between p-4 sm:p-5 bg-neutral-900 border border-neutral-800 rounded-xl transition-all duration-300 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10">
-                        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-full bg-neutral-950 text-blue-500 border border-neutral-800 group-hover:scale-110 transition-transform">
-                                <Mail size={20} />
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                                <span className="text-xs sm:text-sm text-gray-400 font-medium">Email</span>
-                                <span className="text-sm sm:text-base text-white font-semibold truncate">{personal.socials.email_address}</span>
-                            </div>
-                        </div>
-                        <button 
-                            onClick={() => handleCopy(personal.socials.email_address, 'email')}
-                            className="p-2 ml-2 shrink-0 text-gray-400 hover:text-white bg-neutral-950 border border-neutral-800 rounded-lg transition-colors"
-                            aria-label="Copy Email"
-                        >
-                            {copiedItem === 'email' ? <Check size={18} className="text-green-500" /> : <Copy size={18} />}
-                        </button>
-                    </motion.div>
+                            {/* Isi form diberi "relative" supaya tampil di atas kilau */}
+                            <div className="relative">
+                                <p className="font-poppins text-xl font-bold">Send me a message</p>
+                                <p className="mt-1 text-sm text-gray-400">Your email app opens with the message ready to send.</p>
 
-                    <motion.div variants={cardVariants} className="group flex items-center justify-between p-4 sm:p-5 bg-neutral-900 border border-neutral-800 rounded-xl transition-all duration-300 hover:border-green-500/50 hover:shadow-lg hover:shadow-green-500/10">
-                        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-full bg-neutral-950 text-green-500 border border-neutral-800 group-hover:scale-110 transition-transform">
-                                <Phone size={20} />
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                                <span className="text-xs sm:text-sm text-gray-400 font-medium">Phone / WhatsApp</span>
-                                <span className="text-sm sm:text-base text-white font-semibold truncate">{personal.contact.phone}</span>
-                            </div>
-                        </div>
-                        <button 
-                            onClick={() => handleCopy(personal.contact.phone, 'phone')}
-                            className="p-2 ml-2 shrink-0 text-gray-400 hover:text-white bg-neutral-950 border border-neutral-800 rounded-lg transition-colors"
-                            aria-label="Copy Phone"
-                        >
-                            {copiedItem === 'phone' ? <Check size={18} className="text-green-500" /> : <Copy size={18} />}
-                        </button>
-                    </motion.div>
+                                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="name" className="text-sm font-medium text-gray-300">Name</label>
+                                        <input id="name" name="name" type="text" required autoComplete="name" value={formData.name} onChange={handleChange} placeholder="Your name" className={inputClass} />
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="email" className="text-sm font-medium text-gray-300">Email</label>
+                                        <input id="email" name="email" type="email" required autoComplete="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" className={inputClass} />
+                                    </div>
+                                </div>
+                                <div className="mt-4 flex flex-col gap-1.5">
+                                    <label htmlFor="subject" className="text-sm font-medium text-gray-300">Subject</label>
+                                    <input id="subject" name="subject" type="text" required value={formData.subject} onChange={handleChange} placeholder="Collaboration / Project inquiry" className={inputClass} />
+                                </div>
+                                <div className="mt-4 flex flex-col gap-1.5">
+                                    <label htmlFor="message" className="text-sm font-medium text-gray-300">Message</label>
+                                    <textarea id="message" name="message" rows={5} required value={formData.message} onChange={handleChange} placeholder="Let's talk about..." className={`${inputClass} resize-none`} />
+                                </div>
 
-                    <motion.div variants={cardVariants} className="group flex items-center p-4 sm:p-5 bg-neutral-900 border border-neutral-800 rounded-xl transition-all duration-300 hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/10">
-                        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-full bg-neutral-950 text-red-500 border border-neutral-800 group-hover:scale-110 transition-transform">
-                                <MapPin size={20} />
+                                {/* Kirim: biru, saat hover terisi putih dari kiri dan ikon pesawat "terbang" */}
+                                <button
+                                    type="submit"
+                                    className={`${sweepButton} mt-6 w-full bg-blue-600 text-white hover:text-[#0b1426] focus-visible:text-[#0b1426]`}
+                                >
+                                    <span aria-hidden="true" className={`${sweepFill} bg-white`} />
+                                    <Send size={18} aria-hidden="true" className="relative transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-1" />
+                                    <span className="relative">Send message</span>
+                                </button>
                             </div>
-                            <div className="flex flex-col min-w-0">
-                                <span className="text-xs sm:text-sm text-gray-400 font-medium">Location</span>
-                                <span className="text-sm sm:text-base text-white font-semibold truncate">{personal.contact.location}</span>
-                            </div>
-                        </div>
-                    </motion.div>
-
-                    <motion.div variants={cardVariants} className="group flex flex-col justify-center p-4 sm:p-5 bg-neutral-900 border border-neutral-800 rounded-xl transition-all duration-300 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10">
-                        <span className="text-xs sm:text-sm text-gray-400 font-medium mb-3">Find Me On</span>
-                        <div className="flex items-center gap-4">
-                            <a href={personal.socials.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bg-neutral-950 text-gray-300 border border-neutral-800 hover:text-white hover:border-white transition-all hover:scale-110">
-                                <Github size={20} />
-                            </a>
-                            <a href={personal.socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bg-neutral-950 text-blue-500 border border-neutral-800 hover:text-white hover:border-blue-500 hover:bg-blue-600 transition-all hover:scale-110">
-                                <Linkedin size={20} />
-                            </a>
-                            <a href={personal.socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bg-neutral-950 text-pink-500 border border-neutral-800 hover:text-white hover:border-pink-500 hover:bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-500 transition-all hover:scale-110">
-                                <Instagram size={20} />
-                            </a>
-                        </div>
-                    </motion.div>
-
-                </motion.div>
+                        </form>
+                    </ScrollReveal>
+                </div>
             </div>
-        </section>        
-    )
-}
+        </section>
+    );
+};
 
 export default Contact;

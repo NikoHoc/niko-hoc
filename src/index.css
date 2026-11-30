@@ -43,23 +43,24 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Latar putih bertekstur "pixel noise" (bintik halus seperti kertas), dipakai section Journey */
+/* Latar putih bertekstur "pixel noise" (bintik halus seperti kertas), dipakai section Journey & Contact.
+   Tekstur berupa gambar PNG kecil yang diulang (lebih ringan di HP daripada filter SVG) */
 @utility bg-grain {
   background-color: #f3f3f3;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55 0 0 0 0 0.55 0 0 0 0 0.55 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+  background-image: url("./assets/textures/grain-light.png");
 }
 
 /* Versi gelap: bintik terang yang sangat samar di latar hitam, dipakai section About */
 @utility bg-grain-dark {
   background-color: #121316;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+  background-image: url("./assets/textures/grain-dark.png"),
     radial-gradient(ellipse at 50% 25%, rgba(59, 130, 246, 0.07), transparent 60%);
 }
 
 /* Biru tua bertekstur bintik halus + cahaya lembut di kiri atas, dipakai section Projects */
 @utility bg-grain-blue {
   background-color: #0f2a5e;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+  background-image: url("./assets/textures/grain-blue.png"),
     radial-gradient(ellipse at 0% 0%, rgba(96, 165, 250, 0.22), transparent 55%),
     radial-gradient(ellipse at 100% 100%, rgba(5, 12, 35, 0.6), transparent 60%);
 }
@@ -72,26 +73,29 @@ html {
 body{
   margin: 0;
 }
-/* --- CUSTOM SCROLLBAR --- */
-
-/* Lebar keseluruhan scrollbar */
+/* --- SCROLLBAR KANAN (sesuai tema: jalur gelap, pegangan biru bulat) --- */
 ::-webkit-scrollbar {
   width: 10px;
 }
 
-/* Jalur/Track di belakang scrollbar (Kita samakan dengan bg-gray-950) */
 ::-webkit-scrollbar-track {
-  background: #030712; 
+  background: #0b0c0f;
 }
 
-/* Bagian yang bisa ditarik (Thumb) */
 ::-webkit-scrollbar-thumb {
-  background: #1e3a8a; /* Warna biru gelap (blue-900) */
-  border-radius: 10px;
-  border: 2px solid #030712; /* Memberikan ilusi jarak antara thumb dan batas layar */
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  border-radius: 999px;
+  border: 3px solid #0b0c0f; /* memberi jarak tipis antara pegangan dan tepi layar */
 }
 
-/* Warna saat scrollbar di-hover atau ditarik */
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6; /* Warna biru terang (blue-500) saat di-hover */
+  background: linear-gradient(180deg, #60a5fa, #3b82f6);
+}
+
+/* Firefox (tidak mendukung gaya di atas) */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #3b82f6 #0b0c0f;
+  }
 }

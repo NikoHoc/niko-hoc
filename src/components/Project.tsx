@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, ChevronUp, X } from "lucide-react";
 import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "framer-motion";
+import { SiApple, SiGoogleplay, SiInstagram } from "react-icons/si";
 import { projects, quotes } from "../data/index";
 import ScrollReveal from "./ScrollReveal";
 import Marquee from "./Marquee";
@@ -28,7 +29,7 @@ type CardProps = {
 
 const ProjectCard = ({ project, column, onOpen }: CardProps) => {
     const reduceMotion = useReducedMotion();
-    const isGithub = project.link.includes("github");
+    const isGithub = project.link?.includes("github");
     const visibleTools = project.tools.slice(0, 3);
     const moreTools = project.tools.length - visibleTools.length;
 
@@ -86,7 +87,8 @@ const ProjectCard = ({ project, column, onOpen }: CardProps) => {
                         )}
                     </ul>
 
-                    {/* TOMBOL: detail (buka jendela) + link keluar (lingkaran) */}
+                    {/* TOMBOL: detail (buka jendela) + link keluar (lingkaran).
+                        Aplikasi: 2 lingkaran (App Store & Google Play). Kode milik klien: tanpa link keluar */}
                     <div className="mt-auto flex items-center justify-between gap-3 pt-6">
                         <button
                             type="button"
@@ -95,15 +97,38 @@ const ProjectCard = ({ project, column, onOpen }: CardProps) => {
                         >
                             View details
                         </button>
-                        <a
-                            href={project.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={isGithub ? `View code of ${project.title} on GitHub` : `Visit ${project.title}`}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-500"
-                        >
-                            <ArrowUpRight size={20} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
-                        </a>
+                        {project.stores ? (
+                            <div className="flex gap-2">
+                                <a
+                                    href={project.stores.appStore}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Download ${project.title} on the App Store`}
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-500"
+                                >
+                                    <SiApple size={18} aria-hidden="true" />
+                                </a>
+                                <a
+                                    href={project.stores.playStore}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Get ${project.title} on Google Play`}
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-500"
+                                >
+                                    <SiGoogleplay size={16} aria-hidden="true" className="translate-x-px" />
+                                </a>
+                            </div>
+                        ) : project.link ? (
+                            <a
+                                href={project.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={isGithub ? `View code of ${project.title} on GitHub` : `Visit ${project.title}`}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-500"
+                            >
+                                <ArrowUpRight size={20} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
+                            </a>
+                        ) : null}
                     </div>
                 </div>
             </article>
@@ -115,7 +140,7 @@ const ProjectCard = ({ project, column, onOpen }: CardProps) => {
 // ===== Modal detail project =====
 const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () => void }) => {
     const closeRef = useRef<HTMLButtonElement>(null);
-    const isGithub = project.link.includes("github");
+    const isGithub = project.link?.includes("github");
 
     // Kunci scroll halaman, fokus ke tombol tutup, tutup dengan tombol Esc
     useEffect(() => {
@@ -171,6 +196,33 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
 
                     <h3 className="mt-6 font-semibold">Overview</h3>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-300 sm:text-base">{project.description}</p>
+                    {project.extraLink && (
+                        <a
+                            href={project.extraLink.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-400 transition-colors hover:text-blue-300"
+                        >
+                            <SiInstagram size={16} aria-hidden="true" />
+                            {project.extraLink.label}
+                            <ArrowUpRight size={16} aria-hidden="true" />
+                        </a>
+                    )}
+
+                    {/* Bagian tambahan (case study): judul + paragraf dan/atau poin */}
+                    {project.sections?.map((section) => (
+                        <div key={section.heading}>
+                            <h3 className="mt-6 font-semibold">{section.heading}</h3>
+                            {section.text && <p className="mt-2 text-sm leading-relaxed text-gray-300 sm:text-base">{section.text}</p>}
+                            {section.points && (
+                                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-gray-300 marker:text-blue-400 sm:text-base">
+                                    {section.points.map((point) => (
+                                        <li key={point}>{point}</li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    ))}
 
                     <h3 className="mt-6 font-semibold">Tech Stack</h3>
                     <ul className="mt-3 flex flex-wrap gap-2">
@@ -180,17 +232,41 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
                     </ul>
                 </div>
 
-                <div className="shrink-0 border-t border-white/10 p-6">
-                    <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500"
-                    >
-                        {isGithub ? "View code on GitHub" : "Visit site"}
-                        <ArrowUpRight size={18} aria-hidden="true" />
-                    </a>
-                </div>
+                {/* Tombol bawah: aplikasi = App Store + Google Play; project biasa = GitHub / website; kode milik klien = tanpa tombol */}
+                {project.stores ? (
+                    <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-white/10 p-6">
+                        <a
+                            href={project.stores.appStore}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500"
+                        >
+                            <SiApple size={18} aria-hidden="true" />
+                            App Store
+                        </a>
+                        <a
+                            href={project.stores.playStore}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500"
+                        >
+                            <SiGoogleplay size={16} aria-hidden="true" />
+                            Google Play
+                        </a>
+                    </div>
+                ) : project.link ? (
+                    <div className="shrink-0 border-t border-white/10 p-6">
+                        <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-blue-600 font-semibold text-white transition-colors hover:bg-blue-500"
+                        >
+                            {isGithub ? "View code on GitHub" : "Visit site"}
+                            <ArrowUpRight size={18} aria-hidden="true" />
+                        </a>
+                    </div>
+                ) : null}
             </motion.div>
         </motion.div>
     );

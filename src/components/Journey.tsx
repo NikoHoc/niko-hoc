@@ -7,13 +7,18 @@ import Marquee from "./Marquee";
 
 type JourneyItem = (typeof journey)[number];
 
-// Warna tiap kartu bergantian (gelap / terang / biru / terang) supaya tumpukannya kontras
-const themes = [
-    { card: "bg-[#0b1426] text-white border-white/10", muted: "text-gray-300", accent: "text-blue-400", marker: "marker:text-blue-400", icon: "bg-white/10 text-blue-300" },
-    { card: "bg-white text-gray-900 border-gray-200", muted: "text-gray-600", accent: "text-blue-600", marker: "marker:text-blue-600", icon: "bg-blue-50 text-blue-600" },
-    { card: "bg-blue-700 text-white border-white/10", muted: "text-blue-100", accent: "text-white", marker: "marker:text-white", icon: "bg-white/15 text-white" },
-    { card: "bg-white text-gray-900 border-gray-200", muted: "text-gray-600", accent: "text-blue-600", marker: "marker:text-blue-600", icon: "bg-blue-50 text-blue-600" },
-];
+// Pilihan warna kartu
+const palette = {
+    navy: { card: "bg-[#0b1426] text-white border-white/10", muted: "text-gray-300", accent: "text-blue-400", marker: "marker:text-blue-400", icon: "bg-white/10 text-blue-300" },
+    white: { card: "bg-white text-gray-900 border-gray-200", muted: "text-gray-600", accent: "text-blue-600", marker: "marker:text-blue-600", icon: "bg-blue-50 text-blue-600" },
+    blue: { card: "bg-blue-700 text-white border-white/10", muted: "text-blue-100", accent: "text-white", marker: "marker:text-white", icon: "bg-white/15 text-white" },
+    charcoal: { card: "bg-[#16171b] text-white border-white/10", muted: "text-gray-300", accent: "text-blue-400", marker: "marker:text-blue-400", icon: "bg-white/10 text-blue-300" },
+};
+
+// Urutan warna kartu dari atas ke bawah, supaya kartu yang bertumpuk selalu kontras dengan tetangganya.
+// Software Engineer, Kawitan, JS Diecast, Bangkit, PCU, Kosayu. Kartu tambahan mengulang dari awal.
+// Logo berlatar putih (Kawitan, Bangkit, PCU) sengaja tidak ditaruh di kartu putih supaya tepinya tetap terlihat.
+const themes = [palette.navy, palette.blue, palette.charcoal, palette.blue, palette.navy, palette.white];
 
 // true di layar >= 768px (dipakai untuk jarak tumpukan: HP lebih rapat)
 const useIsDesktop = () => {

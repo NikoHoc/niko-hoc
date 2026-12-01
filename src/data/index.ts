@@ -12,6 +12,8 @@ import project2 from '../assets/project-2.jpg';
 import project3 from '../assets/project-3.png';
 import project4 from '../assets/project-4.jpg';
 import projectSkripsi from '../assets/project-skripsi.webp'
+import projectJsDiecast from '../assets/project-jsdiecast.webp';
+import projectKawitan from '../assets/project-kawitan.webp';
 
 // Foto Journey: semua file .webp di src/assets/journey/<folder>/ otomatis terbaca,
 // lalu diurutkan berdasarkan nomor nama file (1.webp, 2.webp, 3.webp, ...)
@@ -91,6 +93,30 @@ export const journey = [
         photos: [] as string[], // belum ada foto
     },
     {
+        id: 5, // id cukup unik; urutan tampil mengikuti urutan di daftar ini
+        yearRange: "Aug 2026 - Present",
+        title: "Full-stack Developer, Kawitan Perkasa",
+        location: "On-site, Surabaya",
+        description: [
+            "Building a copier rental module inside the company's ERP: contracts, meter readings, automated invoicing, and rental reports.",
+            "Added rental asset accounting (depreciation, prepaid deposits, cash flow) integrated with the existing stock and finance modules.",
+            "Working directly with management and the admin team, from design approval to a tested production release."
+        ],
+        photos: journeyPhotos("kawitan"),
+    },
+    {
+        id: 6,
+        yearRange: "Jul 2026 - Present",
+        title: "Mobile Developer, JS Diecast",
+        location: "Freelance",
+        description: [
+            "Built the JS Diecast shopping and pre-order app for Android and iOS from scratch with React Native, Expo, and TypeScript.",
+            "Worked with the client's backend team on the APIs, and integrated Midtrans payments, J&T Express shipping, and WhatsApp OTP.",
+            "Released on Google Play and the App Store in November 2026, with 100+ downloads on each store."
+        ],
+        photos: journeyPhotos("jsdiecast"),
+    },
+    {
         id: 2,
         yearRange: "Sep 2024 - Dec 2024",
         title: "Android Developer, Bangkit Academy",
@@ -128,7 +154,93 @@ export const journey = [
     },
 ];
 
-export const projects = [
+// Bentuk data satu project.
+// link    = satu tombol (GitHub / website). Boleh dikosongkan kalau kodenya milik klien.
+// stores  = untuk aplikasi: tombol App Store + Google Play (menggantikan link).
+// extraLink = tautan tambahan di bawah Overview (mis. Instagram toko klien).
+// sections = isi tambahan di jendela detail (case study), tiap bagian berisi paragraf dan/atau poin.
+export type ProjectSection = { heading: string; text?: string; points?: string[] };
+export type ProjectItem = {
+    id: number;
+    title: string;
+    subtitle: string;
+    date: string;
+    description: string;
+    image: string;
+    tools: string[];
+    link?: string;
+    stores?: { appStore: string; playStore: string };
+    extraLink?: { label: string; href: string };
+    sections?: ProjectSection[];
+};
+
+export const projects: ProjectItem[] = [
+  {
+    id: 6, // id cukup unik; urutan tampil mengikuti urutan di daftar ini
+    title: "JS Diecast Shopping App",
+    subtitle: "Client Project",
+    date: "2026",
+    description: "A shopping and pre-order app for Android and iOS, built from scratch for JS Diecast, an official MINI GT diecast dealer in Indonesia. Customers shop ready-stock items, flash sales, and pre-orders, pay in-app through Midtrans, and track their J&T Express shipments. I was the sole mobile developer, working directly with the client and alongside their backend team.",
+    image: projectJsDiecast,
+    tools: ["React Native", "Expo", "TypeScript", "NativeWind", "Reanimated", "Midtrans", "J&T Express API", "Fonnte", "Firebase"],
+    stores: {
+      appStore: "https://apps.apple.com/id/app/js-diecast/id6836690110",
+      playStore: "https://play.google.com/store/apps/details?id=com.jsthobbiesindo.jsdiecast",
+    },
+    extraLink: { label: "Visit the JS Diecast store on Instagram", href: "https://www.instagram.com/jsdiecast.id" },
+    sections: [
+      {
+        heading: "Highlights",
+        points: [
+          "Midtrans checkout (QRIS, virtual accounts, cards, e-wallets) taken from setup to production.",
+          "J&T Express shipping rates, live tracking, and proof-of-delivery photos.",
+          "Pre-orders with down payments, points and membership, complaints, and refunds.",
+          "Smooth on low-end phones: React Compiler, native-driver animations, and image caching.",
+          "Released after a 14-day closed test, approved by the App Store on the first submission, with 100+ downloads on each store.",
+        ],
+      },
+    ],
+  },
+  {
+    id: 7,
+    title: "Copier Rental & Billing System",
+    subtitle: "Work Project",
+    date: "2026",
+    description: "PT. Kawitan Kian Perkasa, a copier and printer sales and rental company in Surabaya, ran sales, purchasing, inventory, and finance on an in-house ERP, but rentals were still on paper. I designed and built the rental module inside that system, working directly with management and the admin team.",
+    image: projectKawitan,
+    tools: ["CodeIgniter 3", "PHP", "MariaDB", "jQuery", "Bootstrap", "DataTables", "Select2", "XAMPP"],
+    sections: [
+      {
+        heading: "The Case",
+        text: "Rental invoices were written by hand from meter readings, free-copy quotas, tiered prices, and taxes. Returned machines distorted the cost of sales stock, and nobody could see whether a rental machine was profitable.",
+      },
+      {
+        heading: "What I Developed",
+        points: [
+          "Contracts, delivery notes, machine swaps, extensions, and early termination.",
+          "Monthly meter readings turned into automated invoices with tiered click charges, VAT, and withholding tax.",
+          "Rental asset accounting: per-machine book value, automatic depreciation, prepaid deposits, and cash-flow entries.",
+          "Reports (revenue, receivables, gross profit per machine) and printouts matching the company's paper documents.",
+        ],
+      },
+      {
+        heading: "Integrating with the Existing System",
+        text: "The module reuses the existing customers, products, stock ledger, cash flow, and permissions instead of duplicating them, so daily sales and purchasing kept working. It went live through a re-runnable migration tested on a copy of the live database: zero errors and no unintended data changes.",
+      },
+      {
+        heading: "Challenges & Solutions",
+        points: [
+          "Mid-month machine swaps: meter cards are chained so one invoice covers the whole period.",
+          "Prepaid rent: kept as cash, recognized monthly, then forfeited or refunded per machine.",
+          "A warehouse ID conflict in the live database: moved with all its stock through cascading foreign keys, then verified product by product.",
+        ],
+      },
+      {
+        heading: "Outcome",
+        text: "Rentals moved from handwritten receipts to one system, management can see profit per machine, and sales stock costs are no longer mixed with rental machines. The module added 21 new tables, 6 printed documents, and 5 reports.",
+      },
+    ],
+  },
   {
     id: 1,
     title: "Multi-Branch POS & Mobile Ordering App",

@@ -183,12 +183,15 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
                     <X size={20} aria-hidden="true" />
                 </button>
 
-                <div className="relative h-48 w-full shrink-0 bg-neutral-900 sm:h-64">
-                    <img src={project.image} alt={project.title} className="h-full w-full object-cover object-top" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b1426] via-transparent to-transparent" />
+                {/* Foto + isi berada di satu area gulir: foto tampil utuh (tidak terpotong),
+                    lalu ikut naik saat digulir sehingga teks mendapat ruang penuh */}
+                <div className="overflow-y-auto" style={{ scrollbarWidth: "thin" }}>
+                <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
+                    <img src={project.image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+                    <img src={project.image} alt={project.title} className="relative h-full w-full object-contain" />
                 </div>
 
-                <div className="overflow-y-auto p-6 sm:p-8" style={{ scrollbarWidth: "thin" }}>
+                <div className="p-6 sm:p-8">
                     <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">
                         {project.subtitle} <span aria-hidden="true">·</span> {project.date}
                     </p>
@@ -230,6 +233,7 @@ const ProjectModal = ({ project, onClose }: { project: ProjectType; onClose: () 
                             <li key={tool} className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-medium text-gray-200 sm:text-sm">{tool}</li>
                         ))}
                     </ul>
+                </div>
                 </div>
 
                 {/* Tombol bawah: aplikasi = App Store + Google Play; project biasa = GitHub / website; kode milik klien = tanpa tombol */}
